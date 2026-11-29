@@ -6,6 +6,69 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function icon(name) { return ICONS[name] || ""; }
+/* dark icons that need to turn light in a dark theme */
+const MONO_ICONS = ["github", "jwt", "django", "websocket", "sqlalchemy", "reactrouter"];
+function skillImg(id) { return `<img src="${ROOT}assets/icons/skills/${id}.svg" alt=""${MONO_ICONS.includes(id) ? ' class="mono"' : ""}>`; }
+
+/* ---------- Themes ---------- */
+
+/* ===== Theme change animation: CHANGE THE SPEED HERE =====
+   How long the new theme spreads from the button to the opposite corner, in milliseconds.
+   300 = fast, 600 = normal, 1200 = slow. Set 0 to turn the animation off. */
+const THEME_ANIMATION_MS = 700;
+/* Curve of the movement: "ease-in-out", "ease-out", "linear" or "cubic-bezier(.65,0,.35,1)" */
+const THEME_ANIMATION_EASING = "cubic-bezier(.65, 0, .35, 1)";
+
+const THEMES = [
+  { id: "light", label: "Light" },
+  { id: "black", label: "Black" },
+  { id: "emerald", label: "Emerald night" }
+];
+function currentTheme() {
+  const t = document.documentElement.dataset.theme;
+  return THEMES.some(x => x.id === t) ? t : "light";
+}
+function applyTheme(id) {
+  if (id === "light") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = id;
+  try { localStorage.setItem("theme", id); } catch (e) {}
+  const label = THEMES.find(t => t.id === id).label;
+  document.querySelectorAll(".ts").forEach(b => b.setAttribute("aria-label", `Theme: ${label}. Change theme`));
+}
+function nextTheme() {
+  const i = THEMES.findIndex(t => t.id === currentTheme());
+  applyTheme(THEMES[(i + 1) % THEMES.length].id);
+}
+/* theme switch: round button with a shadow (idea: Uiverse.io by andrew-demchenk0) */
+function themeSwitch(extra = "") {
+  return `<button class="ts ts-round ${extra}" type="button"><span class="ic ic-light">${icon("sun")}</span><span class="ic ic-black">${icon("moon")}</span><span class="ic ic-emerald">${icon("gem")}</span></button>`;
+}
+/* the new theme grows as a circle from the button to the farthest corner */
+function changeThemeFrom(btn) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!document.startViewTransition || reduce || THEME_ANIMATION_MS <= 0) { nextTheme(); return; }
+  const r = btn.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const t = document.startViewTransition(() => nextTheme());
+  t.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: THEME_ANIMATION_MS, easing: THEME_ANIMATION_EASING, pseudoElement: "::view-transition-new(root)" }
+    );
+  }).catch(() => {});
+}
+
+function setupThemeSwitches() {
+  if (!THEMES.some(t => t.id === document.documentElement.dataset.theme)) delete document.documentElement.dataset.theme;
+  document.addEventListener("click", e => {
+    const btn = e.target.closest(".ts");
+    if (!btn) return;
+    e.stopPropagation();
+    changeThemeFrom(btn);
+  });
+  applyTheme(currentTheme());
+}
 function ext(url) { return `href="${esc(url)}" target="_blank" rel="noopener"`; }
 
 /* ---------- Side panel and footer ---------- */
@@ -32,6 +95,7 @@ function renderSidebar(page) {
     <div class="side-inner">
       <div class="side-top">
         <a class="side-name" href="${ROOT}index.html">${esc(PROFILE.name)}</a>
+        ${themeSwitch("top-theme")}
         <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side-drop">
           <span class="ic-open">${icon("dots")}</span><span class="ic-close">${icon("x")}</span>
         </button>
@@ -52,6 +116,7 @@ function renderSidebar(page) {
           <a href="${ROOT}cv.html" class="${page === "cv" ? "active" : ""}">CV</a>
           <a href="${ROOT}repositories.html" class="${page === "repos" ? "active" : ""}">Repositories</a>
         </nav>
+        ${themeSwitch("corner-theme")}
       </div>
     </div>`;
 
@@ -91,7 +156,7 @@ function renderFooter() {
 
 /* ---------- Small building blocks ---------- */
 function chip(t) {
-  if (SKILLS[t]) return `<span class="chip"><img src="${ROOT}assets/icons/skills/${t}.svg" alt="">${esc(SKILLS[t])}</span>`;
+  if (SKILLS[t]) return `<span class="chip">${skillImg(t)}${esc(SKILLS[t])}</span>`;
   return `<span class="chip">${esc(t)}</span>`;
 }
 function chips(list) { return `<div class="chips">${list.map(chip).join("")}</div>`; }
@@ -113,7 +178,7 @@ function projectCard(p) {
   const iconTech = p.tech.filter(t => SKILLS[t]).slice(0, 3);
   const media = p.images.length
     ? `<a class="card-media" href="${url}" tabindex="-1" aria-hidden="true"><img src="${ROOT}${p.images[0].src}" alt="" loading="lazy"></a>`
-    : `<a class="card-media icons" href="${url}" tabindex="-1" aria-hidden="true">${iconTech.map(t => `<img src="${ROOT}assets/icons/skills/${t}.svg" alt="">`).join("")}</a>`;
+    : `<a class="card-media icons" href="${url}" tabindex="-1" aria-hidden="true">${iconTech.map(t => skillImg(t)).join("")}</a>`;
   return `
     <article class="card" data-cat="${p.category}">
       ${media}
@@ -151,6 +216,28 @@ function setupViewer() {
     d.showModal();
   });
 }
+
+/* Animated face for the 404 page (idea and drawing: Uiverse.io by preet_7613) */
+const FACE_SVG = `
+  <svg class="face" viewBox="0 0 320 380" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="25">
+      <g class="face__eyes" transform="translate(0,112.5)">
+        <g transform="translate(15,0)">
+          <polyline class="face__eye-lid" points="37,0 0,120 75,120"></polyline>
+          <polyline class="face__pupil" points="55,120 55,155" stroke-dasharray="35 35"></polyline>
+        </g>
+        <g transform="translate(230,0)">
+          <polyline class="face__eye-lid" points="37,0 0,120 75,120"></polyline>
+          <polyline class="face__pupil" points="55,120 55,155" stroke-dasharray="35 35"></polyline>
+        </g>
+      </g>
+      <rect class="face__nose" x="132.5" y="112.5" width="55" height="155" rx="4" ry="4"></rect>
+      <g transform="translate(65,334)" stroke-dasharray="102 102">
+        <path class="face__mouth-left" d="M 0 30 C 0 30 40 0 95 0"></path>
+        <path class="face__mouth-right" d="M 95 0 C 150 0 190 30 190 30"></path>
+      </g>
+    </g>
+  </svg>`;
 
 /* ---------- Home page ---------- */
 function renderHome() {
@@ -220,7 +307,7 @@ function renderHome() {
   document.getElementById("skill-groups").innerHTML = SKILL_GROUPS.map(g => `
     <div class="skill-group">
       <h3>${esc(g.label)}</h3>
-      <div class="skill-icons">${g.icons.map(i => `<div class="skill"><img src="assets/icons/skills/${i}.svg" alt="">${esc(SKILLS[i])}</div>`).join("")}</div>
+      <div class="skill-icons">${g.icons.map(i => `<div class="skill">${skillImg(i)}${esc(SKILLS[i])}</div>`).join("")}</div>
       ${g.more.length ? `<p class="skill-more"><b>Also:</b> ${g.more.map(esc).join(", ")}</p>` : ""}
     </div>`).join("");
   document.getElementById("langs").innerHTML = `<span><b>Languages:</b></span>` +
@@ -232,12 +319,26 @@ function renderHome() {
 
   // Highlight the current section in the side panel
   const links = [...document.querySelectorAll(".side-nav a[data-sec]")];
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (en.isIntersecting) links.forEach(a => a.classList.toggle("active", a.dataset.sec === en.target.id));
-    });
-  }, { rootMargin: "-30% 0px -60% 0px" });
-  document.querySelectorAll("main section[id]").forEach(s => io.observe(s));
+  const secs = links.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
+  let clicked = null;
+  const mark = id => links.forEach(a => a.classList.toggle("active", a.dataset.sec === id));
+  const update = () => {
+    if (clicked) return;
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom) { mark(secs[secs.length - 1].id); return; }   // bottom of the page = Contact
+    const line = window.innerHeight * 0.35;
+    let cur = secs[0].id;
+    for (const sec of secs) if (sec.getBoundingClientRect().top <= line) cur = sec.id;
+    mark(cur);
+  };
+  // after a click in the menu, keep that item active while the page scrolls to it
+  links.forEach(a => a.addEventListener("click", () => {
+    clicked = a.dataset.sec; mark(clicked);
+    clearTimeout(window.__navT); window.__navT = setTimeout(() => { clicked = null; }, 900);
+  }));
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
 }
 
 /* ---------- Project page ---------- */
@@ -383,14 +484,29 @@ function renderCV() {
     </section>`).join("");
 }
 
+/* ---------- 404 page ---------- */
+function render404() {
+  document.getElementById("nf").innerHTML = `
+    <div class="nf-face">${FACE_SVG}</div>
+    <p class="nf-code">404</p>
+    <h1 class="nf-title">Page not found</h1>
+    <p class="nf-text">This page does not exist or it was moved.</p>
+    <div class="nf-actions">
+      <a class="btn primary" href="${ROOT}index.html">${icon("arrow-left")} Back to home</a>
+      <a class="btn" href="${ROOT}index.html#projects">See my projects</a>
+    </div>`;
+}
+
 /* ---------- Start ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   const page = document.body.dataset.page;
   renderSidebar(page);
   renderFooter();
   setupViewer();
+  setupThemeSwitches();
   if (page === "home") renderHome();
   if (page === "project") renderProject();
   if (page === "repos") renderRepos();
   if (page === "cv") renderCV();
+  if (page === "404") render404();
 });

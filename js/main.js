@@ -9,6 +9,17 @@ function icon(name) { return ICONS[name] || ""; }
 function ext(url) { return `href="${esc(url)}" target="_blank" rel="noopener"`; }
 
 /* ---------- Side panel and footer ---------- */
+function contactButtons(cls = "") {
+  const b = [
+    `<a class="btn primary ${cls}" href="${ROOT}${PROFILE.cv}" download>${icon("download")} Download CV</a>`,
+    `<a class="btn ${cls}" ${ext(PROFILE.github)}>${icon("github")} GitHub</a>`,
+    `<a class="btn ${cls}" ${ext(PROFILE.linkedin)}>${icon("linkedin")} LinkedIn</a>`,
+    `<a class="btn ${cls}" href="mailto:${PROFILE.email}">${icon("mail")} Email</a>`,
+  ];
+  if (PROFILE.instagram) b.push(`<a class="btn ${cls}" ${ext(PROFILE.instagram)}>${icon("instagram")} Instagram</a>`);
+  return b.join("");
+}
+
 function renderSidebar(page) {
   const home = page === "home" ? "" : ROOT + "index.html";
   const nav = [
@@ -17,29 +28,23 @@ function renderSidebar(page) {
   ].map(([id, label]) => `<a href="${home}#${id}" data-sec="${id}">${label}</a>`).join("");
 
   document.getElementById("sidebar").innerHTML = `
-    <div class="side-top">
-      <a class="monogram" href="${ROOT}index.html" aria-label="Home">NK</a>
-      <div>
-        <p class="side-name"><a href="${ROOT}index.html">${esc(PROFILE.name)}</a></p>
-        <p class="side-tagline">${esc(PROFILE.tagline)}</p>
+    <div class="side-inner">
+      <div class="side-head">
+        <a class="side-name" href="${ROOT}index.html">${esc(PROFILE.name)}</a>
+        <p class="side-info">${PROFILE.sideInfo.map(esc).join("<br>")}</p>
+        <div class="side-icons">
+          <a class="icon-link small" ${ext(PROFILE.github)} aria-label="GitHub" title="GitHub">${icon("github")}</a>
+          <a class="icon-link small" ${ext(PROFILE.linkedin)} aria-label="LinkedIn" title="LinkedIn">${icon("linkedin")}</a>
+          <a class="icon-link small" href="mailto:${PROFILE.email}" aria-label="Email" title="${esc(PROFILE.email)}">${icon("mail")}</a>
+          ${PROFILE.instagram ? `<a class="icon-link small" ${ext(PROFILE.instagram)} aria-label="Instagram" title="Instagram">${icon("instagram")}</a>` : ""}
+        </div>
       </div>
-    </div>
-    <div class="side-links">
-      <a class="btn primary" href="${ROOT}${PROFILE.cv}" download>${icon("download")} Download CV</a>
-      <a class="btn" ${ext(PROFILE.github)}>${icon("github")} GitHub</a>
-      <a class="btn" ${ext(PROFILE.linkedin)}>${icon("linkedin")} LinkedIn</a>
-      <a class="btn" href="mailto:${PROFILE.email}">${icon("mail")} Email</a>
-    </div>
-    <nav class="side-nav" aria-label="Sections">
-      ${nav}
-      <span class="sep"></span>
-      <a href="${ROOT}cv.html" class="${page === "cv" ? "active" : ""}">CV</a>
-      <a href="${ROOT}repositories.html" class="${page === "repos" ? "active" : ""}">Repositories</a>
-    </nav>
-    <div class="side-contacts">
-      <a href="mailto:${PROFILE.email}">${icon("mail")} ${esc(PROFILE.email)}</a>
-      <a ${ext(PROFILE.telegram)}>${icon("telegram")} Telegram ${esc(PROFILE.telegramHandle)}</a>
-      <a ${ext(PROFILE.github)}>${icon("github")} github.com/${esc(PROFILE.githubUser)}</a>
+      <nav class="side-nav" aria-label="Sections">
+        ${nav}
+        <span class="sep"></span>
+        <a href="${ROOT}cv.html" class="${page === "cv" ? "active" : ""}">CV</a>
+        <a href="${ROOT}repositories.html" class="${page === "repos" ? "active" : ""}">Repositories</a>
+      </nav>
     </div>`;
 }
 
@@ -56,6 +61,7 @@ function renderFooter() {
         <a class="icon-link" ${ext(PROFILE.github)} aria-label="GitHub">${icon("github")}</a>
         <a class="icon-link" ${ext(PROFILE.linkedin)} aria-label="LinkedIn">${icon("linkedin")}</a>
         <a class="icon-link" ${ext(PROFILE.telegram)} aria-label="Telegram">${icon("telegram")}</a>
+        ${PROFILE.instagram ? `<a class="icon-link" ${ext(PROFILE.instagram)} aria-label="Instagram">${icon("instagram")}</a>` : ""}
       </div>
     </div>
     <p class="copyright">&copy; ${year} ${esc(PROFILE.name)}. Template idea: Unemployables Portfolio Template (CC0). Icons: Devicon, Simple Icons, Octicons.</p>`;
@@ -126,7 +132,18 @@ function setupViewer() {
 
 /* ---------- Home page ---------- */
 function renderHome() {
-  document.getElementById("about-text").innerHTML = ABOUT.map(p => `<p>${esc(p)}</p>`).join("");
+  document.getElementById("hero").innerHTML = `
+    <figure class="hero-photo">
+      <div class="hero-img"><span>NK</span><img src="${PROFILE.photo}" alt="${esc(PROFILE.name)}" onerror="this.remove()"></div>
+      <figcaption>${esc(PROFILE.photoCaption)}</figcaption>
+    </figure>
+    <div class="hero-text">
+      <h1 class="main-title">${esc(PROFILE.name)}</h1>
+      ${ABOUT.map((t, i) => `<p class="${i === 0 ? "hero-lead" : "hero-p"}">${esc(t)}</p>`).join("")}
+      <ul class="hero-points">${HIGHLIGHTS.map(h => `<li>${esc(h.replace("{count}", PROJECTS.length))}</li>`).join("")}</ul>
+      <div class="hero-links">${contactButtons()}</div>
+      <a class="btn" href="#projects">Check out my projects ${icon("arrow-right")}</a>
+    </div>`;
 
   // Projects + filter
   const grid = document.getElementById("project-grid");
@@ -134,7 +151,7 @@ function renderHome() {
   filters.innerHTML = CATEGORIES.map(c => {
     const n = c.id === "all" ? PROJECTS.length : PROJECTS.filter(p => p.category === c.id).length;
     return `<button class="filter" data-cat="${c.id}" aria-pressed="${c.id === "all"}">${esc(c.label)}<span class="count">${n}</span></button>`;
-  }).join("");
+  }).map((b, i) => i === 2 ? b + `<span class="filters-break"></span>` : b).join("");
   const show = cat => {
     grid.innerHTML = PROJECTS.filter(p => cat === "all" || p.category === cat).map(projectCard).join("");
     filters.querySelectorAll(".filter").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === cat));
@@ -151,7 +168,7 @@ function renderHome() {
   // Education
   document.getElementById("edu").innerHTML = EDUCATION.map(e => `
     <div class="edu-item">
-      <span class="edu-ic">${icon("mortar-board")}</span>
+      ${e.logo ? `<img class="edu-logo" src="${e.logo}" alt="${esc(e.school)} logo">` : `<span class="edu-ic">${icon("mortar-board")}</span>`}
       <div><h3>${esc(e.school)}</h3><p>${esc(e.degree)}</p><p>${esc(e.place)}</p></div>
       <span class="edu-dates">${esc(e.dates)}</span>
     </div>`).join("");

@@ -26,21 +26,31 @@ const PROFILE = {
   linkedin: "https://www.linkedin.com/in/nazar-kleban-834380367/",
   telegram: "https://t.me/nykleban",
   telegramHandle: "@nykleban",
+  instagram: "https://www.instagram.com/nykleban/",
+  photo: "assets/img/avatar.svg",   // put your photo here later, for example "assets/img/profile.webp"
+  photoCaption: "Ostroh, Ukraine",
+  sideInfo: ["CS student · Robotics and ML", "Ostroh, Ukraine"],
   cv: "files/Nazar_Kleban_CV.pdf"
 };
 
 const ABOUT = [
-  "I am a third-year Computer Science student at the National University of Ostroh Academy in Ukraine. My study program is Robotics and Machine Learning.",
-  "At the same time I study Software Development at IT Step Computer Academy.",
-  "I am most interested in computer vision and machine learning. I also like to build real things: embedded devices, robots, backend services and web apps."
+  "I am a third-year Computer Science student at the National University of Ostroh Academy in Ukraine (study program Robotics and Machine Learning). At the same time I study Software Development at IT Step Computer Academy.",
+  "I am most interested in computer vision and machine learning, especially learning with limited labeled data and ML for robotics and sensor signals. I also like to build real things: my own PCB, robots on Arduino and ESP32, backend services and web apps."
 ];
 
+const HIGHLIGHTS = [
+  "{count} projects in ML, software, web and embedded systems",
+  "Team project at ML WEEK 2026 (computer vision)",
+  "Research team lead at Reuse Science School 2025"
+];
+
+/* The first 3 filters stay on the first row, the rest go to the second row */
 const CATEGORIES = [
   { id: "all", label: "All" },
-  { id: "ml", label: "Machine Learning / Computer Vision" },
-  { id: "software", label: "Software Engineering" },
-  { id: "web", label: "Web / Frontend" },
   { id: "hardware", label: "Hardware / Embedded / Robotics" },
+  { id: "software", label: "Software Engineering" },
+  { id: "ml", label: "Machine Learning / Computer Vision" },
+  { id: "web", label: "Web / Frontend" },
   { id: "research", label: "Research" }
 ];
 
@@ -458,12 +468,14 @@ const PROJECTS = [
 const EDUCATION = [
   {
     school: "National University of Ostroh Academy",
+    logo: "assets/img/logos/ostroh-academy.webp",
     place: "Ostroh, Ukraine",
     degree: "B.Sc. in Computer Science, study program \"Robotics and Machine Learning\"",
     dates: "Sep 2024 - Jun 2028 (expected)"
   },
   {
     school: "IT Step Computer Academy",
+    logo: "assets/img/logos/it-step.webp",
     place: "Rivne, Ukraine",
     degree: "Professional Computer Education, Software Development",
     dates: "Dec 2024 - Dec 2026 (expected)"

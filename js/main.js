@@ -27,25 +27,47 @@ function renderSidebar(page) {
     ["certificates", "Certificates and events"], ["skills", "Skills"], ["beyond", "Beyond code"], ["contact", "Contact"]
   ].map(([id, label]) => `<a href="${home}#${id}" data-sec="${id}">${label}</a>`).join("");
 
-  document.getElementById("sidebar").innerHTML = `
+  const sb = document.getElementById("sidebar");
+  sb.innerHTML = `
     <div class="side-inner">
-      <div class="side-head">
+      <div class="side-top">
         <a class="side-name" href="${ROOT}index.html">${esc(PROFILE.name)}</a>
-        <p class="side-info">${PROFILE.sideInfo.map(esc).join("<br>")}</p>
-        <div class="side-icons">
-          <a class="icon-link small" ${ext(PROFILE.github)} aria-label="GitHub" title="GitHub">${icon("github")}</a>
-          <a class="icon-link small" ${ext(PROFILE.linkedin)} aria-label="LinkedIn" title="LinkedIn">${icon("linkedin")}</a>
-          <a class="icon-link small" href="mailto:${PROFILE.email}" aria-label="Email" title="${esc(PROFILE.email)}">${icon("mail")}</a>
-          ${PROFILE.instagram ? `<a class="icon-link small" ${ext(PROFILE.instagram)} aria-label="Instagram" title="Instagram">${icon("instagram")}</a>` : ""}
-        </div>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side-drop">
+          <span class="ic-open">${icon("dots")}</span><span class="ic-close">${icon("x")}</span>
+        </button>
       </div>
-      <nav class="side-nav" aria-label="Sections">
-        ${nav}
-        <span class="sep"></span>
-        <a href="${ROOT}cv.html" class="${page === "cv" ? "active" : ""}">CV</a>
-        <a href="${ROOT}repositories.html" class="${page === "repos" ? "active" : ""}">Repositories</a>
-      </nav>
+      <div class="side-drop" id="side-drop">
+        <div class="side-meta">
+          <p class="side-info">${PROFILE.sideInfo.map(esc).join("<br>")}</p>
+          <div class="side-icons">
+            <a class="icon-link small" ${ext(PROFILE.github)} aria-label="GitHub" title="GitHub">${icon("github")}</a>
+            <a class="icon-link small" ${ext(PROFILE.linkedin)} aria-label="LinkedIn" title="LinkedIn">${icon("linkedin")}</a>
+            <a class="icon-link small" href="mailto:${PROFILE.email}" aria-label="Email" title="${esc(PROFILE.email)}">${icon("mail")}</a>
+            ${PROFILE.instagram ? `<a class="icon-link small" ${ext(PROFILE.instagram)} aria-label="Instagram" title="Instagram">${icon("instagram")}</a>` : ""}
+          </div>
+        </div>
+        <nav class="side-nav" aria-label="Sections">
+          ${nav}
+          <span class="sep"></span>
+          <a href="${ROOT}cv.html" class="${page === "cv" ? "active" : ""}">CV</a>
+          <a href="${ROOT}repositories.html" class="${page === "repos" ? "active" : ""}">Repositories</a>
+        </nav>
+      </div>
     </div>`;
+
+  // Mobile menu (three dots)
+  const btn = sb.querySelector(".menu-btn");
+  const setOpen = open => {
+    sb.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open);
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+  // numbers for the "step by step" menu animation
+  [sb.querySelector(".side-meta"), ...sb.querySelectorAll(".side-nav a")].forEach((el, i) => el.style.setProperty("--i", i));
+  btn.addEventListener("click", e => { e.stopPropagation(); setOpen(!sb.classList.contains("open")); });
+  sb.querySelectorAll(".side-nav a").forEach(a => a.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("click", e => { if (!sb.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setOpen(false); });
 }
 
 function renderFooter() {

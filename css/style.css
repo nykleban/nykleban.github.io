@@ -81,6 +81,9 @@ svg { width: 1em; height: 1em; flex: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(root) { z-index: 1; }
 ::view-transition-new(root) { z-index: 2; }
+/* mobile top bar: its own layer, so it never disappears and the circle passes over it too */
+::view-transition-group(mobile-bar) { z-index: 3; animation: none; }
+::view-transition-old(mobile-bar), ::view-transition-new(mobile-bar) { animation: none; mix-blend-mode: normal; height: 100%; object-fit: none; }
 .mono, .edu-logo { filter: var(--mono-filter); }
 
 /* ---------- Theme switch ---------- */
@@ -430,8 +433,8 @@ dialog.viewer .close {
   /* top bar with the three-dots menu */
   .sidebar {
     position: sticky; inset: auto; top: 0; z-index: 50; width: auto; height: auto;
-    padding: 0; border-bottom: 1px solid var(--line); background: var(--bar-bg);
-    -webkit-backdrop-filter: saturate(180%) blur(8px); backdrop-filter: saturate(180%) blur(8px);
+    padding: 0; border-bottom: 1px solid var(--line); background: var(--surface);
+    view-transition-name: mobile-bar;
     overflow: visible; display: block;
   }
   .side-inner { margin: 0; position: relative; }

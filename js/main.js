@@ -51,11 +51,21 @@ function changeThemeFrom(btn) {
   const x = r.left + r.width / 2, y = r.top + r.height / 2;
   const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   const t = document.startViewTransition(() => nextTheme());
+  const opts = { duration: THEME_ANIMATION_MS, easing: THEME_ANIMATION_EASING };
+  // the mobile top bar is a separate layer: the same circle, moved into the bar's own coordinates
+  const bar = window.matchMedia("(max-width: 860px)").matches ? document.getElementById("sidebar").getBoundingClientRect() : null;
   t.ready.then(() => {
     document.documentElement.animate(
       { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-      { duration: THEME_ANIMATION_MS, easing: THEME_ANIMATION_EASING, pseudoElement: "::view-transition-new(root)" }
+      { ...opts, pseudoElement: "::view-transition-new(root)" }
     );
+    if (bar) {
+      const bx = x - bar.left, by = y - bar.top;
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${bx}px ${by}px)`, `circle(${radius}px at ${bx}px ${by}px)`] },
+        { ...opts, pseudoElement: "::view-transition-new(mobile-bar)" }
+      );
+    }
   }).catch(() => {});
 }
 

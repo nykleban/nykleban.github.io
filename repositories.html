@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repositories - Nazar Kleban</title>
+  <meta name="description" content="Nazar Kleban - Computer Science student (Robotics and Machine Learning). Projects in machine learning, software engineering, web and embedded systems.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/icons.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body data-page="repos">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <main class="content" style="gap:56px">
+      <section>
+        <h1 class="section-title" style="font-size:32px">Repositories</h1>
+        <p class="muted" style="margin:-8px 0 24px">My public code on GitHub. Numbers update automatically.</p>
+        <div id="gh-stats"><p class="muted">Loading GitHub data...</p></div>
+      </section>
+      <section>
+        <h2 class="section-title">Main project repositories</h2>
+        <div class="repo-grid" id="featured-repos"></div>
+      </section>
+      <section>
+        <h2 class="section-title">Other public repositories</h2>
+        <div class="repo-grid" id="more-repos"><p class="muted">Loading...</p></div>
+      </section>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,779 @@
+/*
+  ALL SITE CONTENT LIVES IN THIS FILE.
+  To change a text, a link or a photo, edit it here and save. No build step is needed.
+
+  Project fields:
+    id        - short name used in the address: project.html?id=...
+    category  - ml | software | web | hardware | research
+    team      - true for team projects (shows a "Team project" label)
+    short     - 1-2 sentences for the card
+    about     - paragraphs for the project page
+    features  - list "What it does" (optional)
+    role      - "My role" text (optional)
+    result    - "Result" text (optional)
+    tech      - skill ids (see SKILLS below) or plain text
+    links     - github, live, drive, videos: [{label, url}], extra: [{label, url}]
+               Leave a link out and its button is not shown.
+    images    - [{src, caption}] - the first image is the card photo
+*/
+
+const PROFILE = {
+  name: "Nazar Kleban",
+  tagline: "Computer Science student (Robotics and Machine Learning) at Ostroh Academy, Ukraine.",
+  email: "nykleban@gmail.com",
+  github: "https://github.com/nykleban",
+  githubUser: "nykleban",
+  linkedin: "https://www.linkedin.com/in/nazar-kleban-834380367/",
+  telegram: "https://t.me/nykleban",
+  telegramHandle: "@nykleban",
+  cv: "files/Nazar_Kleban_CV.pdf"
+};
+
+const ABOUT = [
+  "I am a third-year Computer Science student at the National University of Ostroh Academy in Ukraine. My study program is Robotics and Machine Learning.",
+  "At the same time I study Software Development at IT Step Computer Academy.",
+  "I am most interested in computer vision and machine learning. I also like to build real things: embedded devices, robots, backend services and web apps."
+];
+
+const CATEGORIES = [
+  { id: "all", label: "All" },
+  { id: "ml", label: "Machine Learning / Computer Vision" },
+  { id: "software", label: "Software Engineering" },
+  { id: "web", label: "Web / Frontend" },
+  { id: "hardware", label: "Hardware / Embedded / Robotics" },
+  { id: "research", label: "Research" }
+];
+
+const DRIVE = {
+  rx5808: "https://drive.google.com/drive/folders/1xwzUZn4_jitVzd4QIroIZWnJTRcP2XMP",
+  radar: "https://drive.google.com/drive/folders/1PE-nDGWJ72uqw3smyLD-wWdpdvaJMAuh",
+  mlweek: "https://drive.google.com/drive/folders/1qdY8dobNCwIJiwoAKC13VzNNphUDzn5O",
+  backend: "https://drive.google.com/drive/folders/1S3aDXwFkZFnlIKRdHAgSuYxqEGANGRKI",
+  web: "https://drive.google.com/drive/folders/1p_NzVuqT9B57EH3Khbr_BR08RHizan84",
+  embedded: "https://drive.google.com/drive/folders/1CBiNAzw3LVZOoFj5dduYEotnpL61eOB-"
+};
+
+const P = "assets/img/projects/";
+const S = "assets/img/screenshots/";
+
+const PROJECTS = [
+  /* ---------- Machine Learning / Computer Vision ---------- */
+  {
+    id: "plant-disease",
+    title: "Plant Disease Classification",
+    subtitle: "ML WEEK 2026 winter school",
+    date: "Jan 2026",
+    category: "ml",
+    team: true,
+    short: "A model that tells healthy leaves from sick leaves by photo. We had few labeled images and many unlabeled ones.",
+    about: [
+      "This is a team project from ML WEEK 2026, a winter school on machine learning in a hackathon format. It took place on 26-30 January 2026 at the National University of Ostroh Academy.",
+      "The task was a real agricultural case: classify leaf photos as healthy or sick when there are only a few labeled images and a large pool of unlabeled images.",
+      "We fine-tuned an ImageNet-pretrained ResNet-18 (transfer learning), used pseudo-labeling to learn from the unlabeled images and tuned the decision threshold on the validation set. We also used image augmentation and class balancing."
+    ],
+    features: [
+      "Classifies leaf images into two classes: healthy and sick.",
+      "Compares a baseline model with an improved model.",
+      "Uses pseudo-labeling to learn from unlabeled images.",
+      "Compares the CNN with a CLIP zero-shot baseline.",
+      "Has a web demo: A user uploads a leaf photo and gets a prediction."
+    ],
+    role: "ML and data analysis, the research part, the backend of the web demo and the final presentation.",
+    result: "Best model: F1 0.96, ROC-AUC 0.99, PR-AUC 0.99, accuracy 0.95, precision 0.97, recall 0.96. The CLIP zero-shot baseline reached accuracy 0.71 and weighted F1 about 0.73, so the fine-tuned model was much better for this task.",
+    tech: ["python", "pytorch", "jupyter", "nvidia", "ResNet-18", "CLIP", "Pseudo-labeling"],
+    links: {
+      github: "https://github.com/anbgou/ml_week",
+      videos: [{ label: "Demo video", url: "https://drive.google.com/file/d/1RNUFdS_bP_ZuRhGJOYCZlX35wtzFPTpo/view" }],
+      drive: DRIVE.mlweek
+    },
+    images: [
+      { src: P + "ml_week_technologies_and_dataset.webp", caption: "Technologies and examples from the dataset." },
+      { src: P + "ml_week_model_metrics_table.webp", caption: "Comparison of the models." },
+      { src: P + "ml_week_resnet_v1_training_curves.webp", caption: "Training curves and ROC/PR curves for the baseline." },
+      { src: P + "ml_week_confusion_matrix_comparison.webp", caption: "Confusion matrices for Model v1 and Model v2." },
+      { src: P + "ml_week_confusion_matrix_repo.webp", caption: "Confusion matrix from the repository." }
+    ]
+  },
+
+  /* ---------- Software Engineering ---------- */
+  {
+    id: "bestauction",
+    title: "BestAuction",
+    subtitle: "Full-stack online auction platform",
+    category: "software",
+    short: "An online auction with an ASP.NET Core backend and a React frontend. Bids, balance reservation and automatic refunds.",
+    about: [
+      "BestAuction is a full-stack online auction platform. I built both the ASP.NET Core backend and the React frontend, with an automated test project in the same repository."
+    ],
+    features: [
+      "Transactional bidding with minimum bid steps, balance reservation and automatic refunds.",
+      "JWT authentication with PBKDF2 password hashing.",
+      "Only the owner can manage a lot. Admin pages for categories and images.",
+      "Public catalog with pagination, search and filters by category and status.",
+      "Swagger with JWT support, a health endpoint and automatic migrations.",
+      "SonarCloud quality checks.",
+      "A prepared hybrid settlement schema and a blockchain module for future smart-contract auctions."
+    ],
+    tech: ["csharp", "dotnetcore", "entityframeworkcore", "postgresql", "react", "docker", "jwt", "swagger", "SonarCloud"],
+    links: { github: "https://github.com/Project-Organization-2026/Auction-react-aspnet" },
+    images: []
+  },
+  {
+    id: "steamclone",
+    title: "SteamClone",
+    subtitle: "Game platform",
+    category: "software",
+    short: "A clone of the Steam game platform: ASP.NET Core REST API with three layers and a React frontend.",
+    about: [
+      "A full-stack clone of the Steam game platform.",
+      "The backend is an ASP.NET Core REST API with a three-layer architecture (API / BLL / DAL), Entity Framework Core, PostgreSQL, migrations, Swagger documentation and automatic seed data.",
+      "The frontend uses React and Vite with Material UI, Redux Toolkit, React Router and Axios."
+    ],
+    tech: ["csharp", "dotnetcore", "entityframeworkcore", "postgresql", "swagger", "react", "vitejs", "redux", "materialui", "axios"],
+    links: { github: "https://github.com/nykleban/SteamClone" },
+    images: []
+  },
+  {
+    id: "fastapi-services",
+    title: "PythonBackendAlembic",
+    subtitle: "FastAPI services",
+    category: "software",
+    short: "A monorepo of five FastAPI services, from recipes and e-books to a SmartLab inventory API for lab components.",
+    about: [
+      "A monorepo with five learning backend projects on FastAPI: recipes and cuisines, e-books, film studios, actors and films, and a SmartLab Inventory API for lab components.",
+      "Each project has models, DTOs, repository and service layers, Alembic migrations, seed scripts and HTTP test files for manual API checks."
+    ],
+    tech: ["python", "fastapi", "sqlalchemy", "pydantic", "postgresql", "Alembic", "Uvicorn", "REST API"],
+    links: { github: "https://github.com/nykleban/PythonBackendAlembic" },
+    images: []
+  },
+  {
+    id: "telegram-bot",
+    title: "Telegram Game Catalog Bot",
+    subtitle: "Bot on top of a FastAPI service",
+    category: "software",
+    short: "A Telegram bot for a game catalog: browse games, studios and platforms, edit them with inline buttons and use filters.",
+    about: [
+      "A bot and backend project inside the PythonBackendAlembic repository. It connects a FastAPI game catalog API with a Telegram bot on aiogram."
+    ],
+    features: [
+      "Browse games, studios and platforms.",
+      "Create, edit and delete records with inline buttons.",
+      "Filters by genre, rating, studio, platform and availability, and search.",
+      "Statistics by genre and age rating."
+    ],
+    tech: ["python", "telegram", "fastapi", "sqlalchemy", "pydantic", "postgresql", "aiogram", "Alembic"],
+    links: { github: "https://github.com/nykleban/PythonBackendAlembic/tree/main/tgBot" },
+    images: []
+  },
+  {
+    id: "travelukraine",
+    title: "TravelUkraine",
+    subtitle: "Tourism web app",
+    category: "software",
+    short: "A Django web app about tourist places in Ukraine. It runs in Docker and is deployed to Azure App Service.",
+    about: [
+      "A web app for tourist places in Ukraine. Each place has a name, a description, a region, an image, a recommended length of stay and a season.",
+      "The app has list, detail and search pages and a CRUD interface to add, edit and delete places. It is containerized with Docker, served with Gunicorn and deployed to Azure App Service."
+    ],
+    tech: ["python", "django", "sqlite", "html5", "css3", "docker", "gunicorn", "azure", "WhiteNoise"],
+    links: {
+      github: "https://github.com/nykleban/TravelUkraine_Django",
+      live: "https://travelukraineapp.azurewebsites.net/",
+      drive: DRIVE.backend
+    },
+    images: [
+      { src: S + "travelukraine_home.webp", caption: "Home page of the live site." },
+      { src: S + "travelukraine_places.webp", caption: "List of tourist places." }
+    ]
+  },
+
+  /* ---------- Web / Frontend ---------- */
+  {
+    id: "diasens",
+    title: "Diasens",
+    subtitle: "Product website",
+    category: "web",
+    short: "A responsive website for a continuous glucose monitoring product: product pages, an order page and a sensor installation guide.",
+    about: [
+      "A frontend website for selling a SIBIONICS/Diasens product for continuous glucose monitoring. It was published on a real domain.",
+      "I did the full frontend work: page structure, layout, responsive design, navigation, content, product blocks, the order page and the sensor installation guide with embedded videos."
+    ],
+    tech: ["html5", "css3", "javascript", "bootstrap", "jquery"],
+    links: { drive: DRIVE.web },
+    images: [
+      { src: P + "diasens_homepage.webp", caption: "Home page." },
+      { src: P + "diasens_about_product.webp", caption: "Product page." },
+      { src: P + "diasens_installation_instructions.webp", caption: "Sensor installation guide." }
+    ]
+  },
+  {
+    id: "memory-card-game",
+    title: "MemoryCardGame",
+    subtitle: "Browser game",
+    category: "web",
+    short: "A browser memory game with a timer. Published on GitHub Pages; it got a $15 grant from Hack Club Summer of Making 2025.",
+    about: [
+      "An interactive browser memory game. The player opens cards and looks for pairs of logos. There is a timer, a difficulty setting and a menu.",
+      "I made it for Hack Club Summer of Making 2025 and published it on GitHub Pages. I received a $15 grant for this project."
+    ],
+    tech: ["javascript", "html5", "css3", "CSS animations", "GitHub Pages"],
+    links: {
+      github: "https://github.com/nykleban/MemoryCardGame",
+      live: "https://nykleban.github.io/MemoryCardGame/",
+      drive: DRIVE.web,
+      extra: [{ label: "Hack Club", url: "https://summer.hackclub.com/projects/9763" }]
+    },
+    images: [
+      { src: S + "memorycardgame_board.webp", caption: "Game board in the live demo." },
+      { src: S + "memorycardgame_menu.webp", caption: "Main menu." },
+      { src: P + "memory_card_game_hackclub_project.webp", caption: "The project page on Hack Club Summer of Making." }
+    ]
+  },
+  {
+    id: "react-exam-cars",
+    title: "ReactExamCars",
+    subtitle: "Car catalog",
+    category: "web",
+    short: "A React car catalog with filters by maker, year, color, engine size and price, plus details pages and CRUD.",
+    about: [
+      "A React app for a car catalog. You can see a list of cars, filter it by maker, year, color, engine size and price, open a details page and add, edit or delete records.",
+      "Data for each maker can be loaded separately. The state of the catalog is saved in the browser with localStorage."
+    ],
+    tech: ["react", "redux", "reactrouter", "bootstrap", "javascript", "localStorage"],
+    links: { github: "https://github.com/nykleban/ReactExamCars", drive: DRIVE.web },
+    images: [{ src: P + "react_exam_cars_catalog_filters.webp", caption: "Car catalog with filters, cards and CRUD buttons." }]
+  },
+
+  /* ---------- Hardware / Embedded / Robotics ---------- */
+  {
+    id: "rx5808",
+    title: "RX5808 5.8 GHz Spectral Analyzer",
+    subtitle: "Personal project, 6 months",
+    category: "hardware",
+    short: "My own four-layer PCB with an RF receiver and a Python tool that shows the signal level (RSSI) in real time.",
+    about: [
+      "A hardware and software system to receive and analyze an analog FPV video signal in the 5.8 GHz band. It combines my own PCB, the RX5808 RF module, an ATmega328P microcontroller, a power system and a Python interface for real-time RSSI monitoring.",
+      "I designed the board in KiCad and ordered it from JLCPCB."
+    ],
+    features: [
+      "Receives an analog 5.8 GHz FPV signal with the RX5808 and works with FPV channels from different bands.",
+      "Reads RSSI and shows the signal level in real time.",
+      "Four-layer PCB with separate RF, MCU, USB/UART and power-management zones.",
+      "BQ25703A charge controller (I2C), USB-C, CP2102N USB-UART and an SMA antenna connector.",
+      "C/C++ firmware for channel selection (SPI), ADC-based RSSI reading and serial logging."
+    ],
+    role: "I designed the schematic and the PCB layout, prepared BOM and production files, ordered the board and wrote the firmware and the desktop analyzer.",
+    result: "The desktop analyzer detects a stable signal on Band F, channel 7 (5860 MHz).",
+    tech: ["kicad", "cplusplus", "python", "qt", "ATmega328P", "SPI", "I2C", "UART", "pyqtgraph", "NumPy"],
+    links: { github: "https://github.com/nykleban/rx5808-video-receiver", drive: DRIVE.rx5808 },
+    images: [
+      { src: P + "front_3d_view.webp", caption: "3D render of the front side of the board." },
+      { src: P + "back_3d_view.webp", caption: "3D render of the back side of the board." },
+      { src: P + "pcb.webp", caption: "PCB layout with traces and components." },
+      { src: P + "rf_block_sch.webp", caption: "RF block schematic." },
+      { src: P + "atmega328_block_sch.webp", caption: "MCU block on ATmega328P." },
+      { src: P + "power_block_sch.webp", caption: "Power-management block schematic." },
+      { src: P + "rx5808_rssi_realtime_low_signal.webp", caption: "RSSI window with a low signal." },
+      { src: P + "rx5808_rssi_realtime_detected_signal.webp", caption: "Stable signal on Band F, channel 7, 5860 MHz." },
+      { src: P + "rx5808_serial_rssi_log.webp", caption: "Serial log with frequency, channel and RSSI." }
+    ]
+  },
+  {
+    id: "esp32-radar",
+    title: "ESP32 Web Radar System",
+    subtitle: "Working physical prototype",
+    category: "hardware",
+    short: "A servo-mounted ultrasonic sensor scans a sector and sends distance and angle to a browser over WiFi and WebSocket.",
+    about: [
+      "An embedded radar prototype on ESP32 with an HC-SR04 ultrasonic sensor and a servo motor. The device scans the space, measures the distance to objects and sends the data to a browser over WebSocket.",
+      "The web interface shows the radar picture, detection zones, scan history and a heatmap in real time. No desktop program is needed."
+    ],
+    features: [
+      "Scans a sector with a servo and measures distance with HC-SR04.",
+      "Works over WiFi in AP or STA mode.",
+      "Interrupt-based distance measurement, median filtering and a non-blocking scan loop.",
+      "Web interface served from LittleFS: radar canvas, warnings for close objects, scan history and heatmap.",
+      "3D-modeled enclosure."
+    ],
+    tech: ["espressif", "platformio", "arduino", "cplusplus", "javascript", "html5", "WebSocket", "LittleFS", "HC-SR04"],
+    links: {
+      github: "https://github.com/nykleban/ESP32-WEB-Radar-System",
+      videos: [
+        { label: "Video 1", url: "https://drive.google.com/file/d/17912ZoQ14buHXk8dufkBtyugsIIwtT4K/view" },
+        { label: "Video 2", url: "https://drive.google.com/file/d/1qZF2V6vACU3J_5Rl1kC38B-_8maOcOMc/view" }
+      ],
+      drive: DRIVE.radar
+    },
+    images: [
+      { src: P + "esp32_radar_live_test_with_web_interface.webp", caption: "Testing the device with the web interface." },
+      { src: P + "esp32_radar_assembled_device_front.webp", caption: "The finished prototype in its case." },
+      { src: P + "esp32_radar_ultrasonic_sensor_closeup.webp", caption: "Ultrasonic sensor on the servo." },
+      { src: P + "esp32_radar_warning_detection_view.webp", caption: "Radar interface with a close object." },
+      { src: P + "esp32_radar_empty_scan_view.webp", caption: "Radar interface without objects." },
+      { src: P + "esp32_radar_scan_history.webp", caption: "Scan history with detection points." },
+      { src: P + "esp32_radar_wiring_schematic.webp", caption: "Wiring of ESP32, HC-SR04, servo and power." },
+      { src: P + "esp32_radar_3d_case_view.webp", caption: "3D model of the case." },
+      { src: P + "esp32_radar_3d_model_top_parts.webp", caption: "3D model of the top parts." }
+    ]
+  },
+  {
+    id: "ir-robot",
+    title: "Autonomous IR Ping-Pong Robot",
+    subtitle: "Mecanum-wheel platform",
+    category: "hardware",
+    short: "An Arduino robot with four motors and mecanum wheels that reacts to infrared obstacle sensors.",
+    about: [
+      "An autonomous robot on Arduino UNO with four gear motors, mecanum wheels, an L293D motor shield and movement logic based on infrared obstacle sensors. The sensors send an infrared signal and read its reflection, so the robot can react to borders and obstacles."
+    ],
+    features: [
+      "PWM speed control with smooth acceleration and exponential braking.",
+      "Changes direction only after a full stop.",
+      "Moves to the side automatically in a STOP situation."
+    ],
+    tech: ["arduino", "cplusplus", "L293D", "AFMotor", "IR sensors", "PWM", "Mecanum wheels"],
+    links: { github: "https://github.com/nykleban/Ping-Pong-robot", drive: DRIVE.embedded },
+    images: [
+      { src: P + "ping_pong_robot_architecture_slide.webp", caption: "Architecture." },
+      { src: P + "ping_pong_robot_hardware_slide.webp", caption: "Hardware." },
+      { src: P + "ping_pong_robot_motion_control_slide.webp", caption: "Motion control." },
+      { src: P + "ping_pong_robot_code_and_circuit_slide.webp", caption: "Code and circuit." }
+    ]
+  },
+  {
+    id: "bluetooth-robot",
+    title: "Bluetooth Omni-Wheel Robot",
+    subtitle: "Next version of the IR robot",
+    category: "hardware",
+    short: "I reworked the IR robot into a Bluetooth-controlled robot with diagonal movement, lights, a buzzer and collision protection.",
+    about: [
+      "The next version of the robot platform. I reworked the ping-pong robot into a robot that is controlled over Bluetooth."
+    ],
+    features: [
+      "Manual control: forward, back, left, right and diagonal movement.",
+      "Speed control, front and rear lights and a buzzer.",
+      "Battery voltage monitoring.",
+      "Collision protection with front and rear obstacle sensors."
+    ],
+    tech: ["arduino", "cplusplus", "Bluetooth", "AFMotor", "Mecanum wheels"],
+    links: {
+      github: "https://github.com/nykleban/ArduinoLabs/tree/main/Lab3%20bluetooth%20robot",
+      videos: [{ label: "Demo video", url: "https://drive.google.com/file/d/1wi5FzWtNmgTk0N2kg8aUQxD4-jRIf4uj/view" }],
+      drive: DRIVE.embedded
+    },
+    images: [
+      { src: P + "bluetooth_omni_robot_outdoor_view.webp", caption: "The robot with mecanum wheels, sensors and power." },
+      { src: P + "bluetooth_omni_robot_top_view.webp", caption: "Top view." }
+    ]
+  },
+  {
+    id: "led-tetris",
+    title: "LED Matrix Tetris Console",
+    subtitle: "Physical game console",
+    category: "hardware",
+    short: "A Tetris console on Arduino UNO with several LED matrix modules, a joystick, sound and a custom enclosure.",
+    about: [
+      "A physical Tetris console on Arduino UNO and LED matrix modules. The C++ code has separate modules for the game board, blocks, renderer, display, input and sound.",
+      "The player uses a joystick. I modeled a separate enclosure for the electronics, the display, the buzzer and the controls."
+    ],
+    tech: ["arduino", "cplusplus", "platformio", "LedControl", "Joystick", "3D enclosure"],
+    links: {
+      github: "https://github.com/nykleban/ArduinoLabs/tree/main/TETRIS%20FINAL",
+      videos: [{ label: "Demo video", url: "https://drive.google.com/file/d/1MXNM1v6hbn5Gfh7UYSdDLUNymLqQ4r_i/view" }],
+      drive: DRIVE.embedded
+    },
+    images: [
+      { src: P + "led_matrix_tetris_hardware_test.webp", caption: "Hardware test of the LED matrix and the case." },
+      { src: P + "led_tetris_enclosure_exploded_3d_render.webp", caption: "3D model of the enclosure." },
+      { src: P + "led_tetris_enclosure_inner_3d_render.webp", caption: "Inside of the enclosure." }
+    ]
+  },
+  {
+    id: "imu-stabilizer",
+    title: "IMU-Based Servo Stabilization Platform",
+    subtitle: "Three-axis stabilizer",
+    category: "hardware",
+    short: "A three-axis stabilizer on Arduino and MPU6050 that uses quaternion and yaw/pitch/roll data to control three servos.",
+    about: [
+      "A stabilizer prototype on Arduino, MPU6050 and three servo motors. The system reads orientation from the MPU6050 DMP, gets quaternion and yaw/pitch/roll data, smooths the values and controls the servos on three axes.",
+      "I added I2C timeout protection, because noise from the servos sometimes made the I2C bus hang."
+    ],
+    tech: ["arduino", "cplusplus", "MPU6050", "DMP", "I2C", "Servo"],
+    links: {
+      github: "https://github.com/nykleban/ArduinoLabs/tree/main/Lab2_quaternion",
+      videos: [{ label: "Demo video", url: "https://drive.google.com/file/d/1MSwLtHwlYB0tYB1g9BMm8oqfrFV6hv82/view" }],
+      drive: DRIVE.embedded
+    },
+    images: [{ src: P + "imu_servo_stabilizer_prototype.webp", caption: "Prototype with MPU6050, servos and serial output." }]
+  },
+  {
+    id: "esp32-thermostat",
+    title: "ESP32 Web Thermostat",
+    subtitle: "Temperature and humidity",
+    category: "hardware",
+    short: "An embedded web server on ESP32 that reads temperature and humidity and switches a relay by a target temperature.",
+    about: [
+      "An embedded web server on ESP32 for temperature and humidity monitoring with DHT11 and relay control by a target temperature."
+    ],
+    features: [
+      "Web interface on the ESP32 itself.",
+      "JSON API: /readings returns the data, /set-target sets the target temperature.",
+      "Switches the relay automatically by the current temperature.",
+      "If the WiFi connection fails, the device starts its own access point."
+    ],
+    tech: ["espressif", "platformio", "arduino", "cplusplus", "html5", "javascript", "DHT11", "JSON API"],
+    links: {
+      github: "https://github.com/nykleban/ArduinoLabs/tree/main/EXAM",
+      videos: [{ label: "Demo video", url: "https://drive.google.com/file/d/1ih4dPtU5CjZtilmuv4x9y_xm9oroSpiK/view" }],
+      drive: DRIVE.embedded
+    },
+    images: []
+  },
+
+  /* ---------- Research ---------- */
+  {
+    id: "turtle-robot",
+    title: "Biomimetic Turtle Robot Concept",
+    subtitle: "Reuse Science School and Conference 2025 (EU4Youth)",
+    date: "Apr - Aug 2025",
+    category: "research",
+    team: true,
+    short: "As team lead, I worked on a concept of a robot to watch the European pond turtle, a rare Red Book species, in nature.",
+    about: [
+      "Reuse Science School 2025 is a mentored program for young people about doing research with existing data and open sources. I finished the online part, took part in the final stage and led my research team.",
+      "Our team designed a concept of a biomimetic robot to monitor the European pond turtle. The robot would swim near the turtles, help researchers watch them, collect data about the environment and find possible threats, while it disturbs the animals as little as possible.",
+      "The plan included cameras, thermal imaging, GPS, LiDAR/IMU, temperature, humidity and water-quality sensors and wireless data transfer. We presented the project poster at the Reuse Science Conference 2025."
+    ],
+    role: "Team lead.",
+    tech: ["Research", "Robotics concept", "Sensors"],
+    links: {},
+    images: [
+      { src: "assets/img/certificates/reuse_2025_poster.webp", caption: "Our team poster at the Reuse Science Conference 2025." },
+      { src: "assets/img/certificates/reuse_2025_final.webp", caption: "Certificate for the final stage." },
+      { src: "assets/img/certificates/reuse_2025_online.webp", caption: "Certificate for the online part." }
+    ]
+  }
+];
+
+const EDUCATION = [
+  {
+    school: "National University of Ostroh Academy",
+    place: "Ostroh, Ukraine",
+    degree: "B.Sc. in Computer Science, study program \"Robotics and Machine Learning\"",
+    dates: "Sep 2024 - Jun 2028 (expected)"
+  },
+  {
+    school: "IT Step Computer Academy",
+    place: "Rivne, Ukraine",
+    degree: "Professional Computer Education, Software Development",
+    dates: "Dec 2024 - Dec 2026 (expected)"
+  }
+];
+
+const C = "assets/img/certificates/";
+
+const EVENTS = [
+  { title: "ML WEEK 2026", org: "Ostroh Academy", date: "Jan 2026", note: "Winter school on machine learning in a hackathon format. Team project.", img: C + "ml_week_badge.webp", project: "plant-disease" },
+  { title: "Reuse Science School 2026", org: "Kyiv School of Economics and NGO \"GMO\"", date: "Oct 2026", note: "Participant of the final stage in Ternopil.", img: C + "reuse_2026_final.webp" },
+  { title: "Reuse Science School and Conference 2025", org: "EU4Youth", date: "Apr - Aug 2025", note: "Research team lead. Poster at the conference.", img: C + "reuse_2025_poster.webp", project: "turtle-robot" },
+  { title: "Hack Club Summer of Making 2025", org: "Hack Club", date: "2025", note: "$15 grant for MemoryCardGame.", img: "assets/img/screenshots/memorycardgame_board.webp", url: "https://summer.hackclub.com/projects/9763", project: "memory-card-game" },
+  { title: "EU Camp \"Open EU: Education and Information\"", org: "Erasmus+ Jean Monnet module, Ostroh Academy", date: "Apr 2024", note: "Participant.", img: C + "open_eu_camp.webp" }
+];
+
+const COURSES = [
+  { title: "OpenCV Bootcamp", org: "OpenCV University", date: "Jul 2026", note: "Grade 100%", img: C + "opencv_bootcamp.webp", group: "ml" },
+  { title: "Deep Learning in Python", org: "DataCamp", date: "Aug 2026", note: "18 hours", img: C + "datacamp_deep_learning.webp", group: "ml" },
+  { title: "Introduction to LLMs in Python", org: "DataCamp", date: "Aug 2026", note: "3 hours", img: C + "datacamp_llms_python.webp", group: "ml" },
+  { title: "Machine Learning Crash Course: Linear Regression", org: "Google", date: "May 2025", note: "Badge", img: C + "google_mlcc_badge.webp", url: "https://developers.google.com/profile/badges/playlists/machine-learning-crash-course/linear-regression", group: "ml" },
+  { title: "Artificial Intelligence Technologies in Software Development", org: "IT Step", date: "Nov 2024", note: "44 hours", img: C + "itstep_ai.webp", group: "ml" },
+  { title: "Introduction to SQL", org: "DataCamp", date: "Feb 2026", note: "2 hours", img: C + "datacamp_intro_sql.webp", group: "dev" },
+  { title: "Intermediate SQL", org: "DataCamp", date: "Mar 2026", note: "4 hours", img: C + "datacamp_intermediate_sql.webp", group: "dev" },
+  { title: "Joining Data in SQL", org: "DataCamp", date: "Mar 2026", note: "4 hours", img: C + "datacamp_joining_sql.webp", group: "dev" },
+  { title: "Introduction to NoSQL", org: "DataCamp", date: "Apr 2026", note: "4 hours", img: C + "datacamp_nosql.webp", group: "dev" },
+  { title: "Git Fundamentals", org: "DataCamp", date: "Aug 2026", note: "7 hours", img: C + "datacamp_git.webp", group: "dev" },
+  { title: "Python Backend and Digital Accessibility", org: "NGO \"Practice of Innovative Experience\"", date: "Jul 2025", note: "Introductory training", img: C + "python_backend_accessibility.webp", group: "dev" },
+  { title: "JavaScript Starter", org: "ITVDN", date: "Apr 2025", note: "Course", img: C + "itvdn_javascript.webp", group: "dev" },
+  { title: "Content Marketing", org: "HubSpot Academy", date: "Aug 2026", note: "Certification", img: C + "content_marketing.webp", group: "other" },
+  { title: "SMM: Foundation", org: "Prometheus", date: "Oct 2023", note: "Online course", img: C + "prometheus_smm.webp", group: "other" }
+];
+
+const COURSE_GROUPS = [
+  { id: "ml", label: "Machine learning and AI" },
+  { id: "dev", label: "Software and databases" },
+  { id: "other", label: "Other" }
+];
+
+/* Skills with an icon. id = file name in assets/icons/skills/<id>.svg */
+const SKILLS = {
+  python: "Python", c: "C", cplusplus: "C++", csharp: "C#", javascript: "JavaScript",
+  pytorch: "PyTorch", opencv: "OpenCV", numpy: "NumPy", jupyter: "Jupyter", nvidia: "CUDA",
+  dotnetcore: "ASP.NET Core", entityframeworkcore: "EF Core", fastapi: "FastAPI", django: "Django",
+  sqlalchemy: "SQLAlchemy", pydantic: "Pydantic", swagger: "Swagger", jwt: "JWT", telegram: "Telegram Bot API",
+  react: "React", redux: "Redux Toolkit", vitejs: "Vite", materialui: "Material UI", reactrouter: "React Router",
+  axios: "Axios", bootstrap: "Bootstrap", html5: "HTML5", css3: "CSS3", jquery: "jQuery",
+  postgresql: "PostgreSQL", sqlite: "SQLite", git: "Git", github: "GitHub", docker: "Docker",
+  azure: "Azure", gunicorn: "Gunicorn",
+  arduino: "Arduino", espressif: "ESP32", platformio: "PlatformIO", kicad: "KiCad", qt: "PyQt5"
+};
+
+const SKILL_GROUPS = [
+  { label: "Programming", icons: ["python", "c", "cplusplus", "csharp", "javascript"], more: ["SQL"] },
+  { label: "Machine learning and vision", icons: ["pytorch", "opencv", "numpy", "jupyter", "nvidia"], more: ["Transfer learning", "Fine-tuning", "Pseudo-labeling", "Model evaluation (F1, ROC/PR, confusion matrix)"] },
+  { label: "Backend", icons: ["dotnetcore", "entityframeworkcore", "fastapi", "django", "sqlalchemy", "pydantic", "swagger", "jwt", "telegram"], more: ["REST APIs", "Alembic", "aiogram", "Swagger/OpenAPI"] },
+  { label: "Frontend", icons: ["react", "redux", "vitejs", "materialui", "reactrouter", "bootstrap", "html5", "css3", "jquery"], more: [] },
+  { label: "Data and DevOps", icons: ["postgresql", "sqlite", "git", "github", "docker", "azure", "gunicorn"], more: ["NoSQL basics", "Azure App Service", "SonarCloud", "Docker Compose"] },
+  { label: "Embedded and hardware", icons: ["arduino", "espressif", "platformio", "kicad", "qt"], more: ["ATmega328P", "4-layer PCB", "SPI", "I2C", "UART", "ADC", "PWM", "Interrupts", "WiFi", "WebSocket", "Bluetooth"] }
+];
+
+const LANGUAGES = [
+  { name: "Ukrainian", level: "Native" },
+  { name: "English", level: "Intermediate (B1+), studying towards B2" }
+];
+
+const BEYOND = [
+  { title: "Volleyball", text: "I have played volleyball since 2017. In the 2025-26 season I am the team captain in Ukraine's Second League. I also helped to organize local tournaments." },
+  { title: "Volunteering", text: "From May to August 2025 I built a website for the grant project \"Data Analytics Bootcamp for Developers\" as a volunteer." }
+];
+
+/* Repositories page: repositories shown first (others are loaded from GitHub automatically) */
+const FEATURED_REPOS = [
+  { repo: "nykleban/rx5808-video-receiver", desc: "5.8 GHz FPV receiver and RSSI analyzer: KiCad PCB, firmware and Python tool.", project: "rx5808" },
+  { repo: "anbgou/ml_week", desc: "Team project from ML WEEK 2026: plant disease classification with ResNet-18.", project: "plant-disease" },
+  { repo: "nykleban/ESP32-WEB-Radar-System", desc: "ESP32 radar with an ultrasonic sensor and a real-time web interface.", project: "esp32-radar" },
+  { repo: "Project-Organization-2026/Auction-react-aspnet", desc: "BestAuction: online auction on ASP.NET Core and React.", project: "bestauction" },
+  { repo: "nykleban/SteamClone", desc: "Steam-like game platform: ASP.NET Core API and React frontend.", project: "steamclone" },
+  { repo: "nykleban/PythonBackendAlembic", desc: "Five FastAPI services and a Telegram game catalog bot.", project: "fastapi-services" },
+  { repo: "nykleban/TravelUkraine_Django", desc: "Django app about tourist places in Ukraine, deployed to Azure.", project: "travelukraine" },
+  { repo: "nykleban/ArduinoLabs", desc: "Arduino and ESP32 labs: Bluetooth robot, LED Tetris, IMU stabilizer, thermostat.", project: "led-tetris" },
+  { repo: "nykleban/Ping-Pong-robot", desc: "Autonomous mecanum-wheel robot with IR obstacle sensors.", project: "ir-robot" },
+  { repo: "nykleban/MemoryCardGame", desc: "Browser memory game with a timer, published on GitHub Pages.", project: "memory-card-game" },
+  { repo: "nykleban/ReactExamCars", desc: "React car catalog with filters and CRUD.", project: "react-exam-cars" }
+];
+
+/* CV page (cv.html). Text is the same as in files/Nazar_Kleban_CV.pdf, without the phone number. */
+const CV = {
+  location: "Ostroh, Ukraine",
+  interests: "Computer vision, learning with limited labeled data, machine learning for robotics and sensor signals.",
+  sections: [
+    {
+      title: "Education",
+      items: [
+        {
+          title: "National University of Ostroh Academy, Ukraine",
+          date: "Sep 2024 - Jun 2028 (expected)",
+          sub: "B.Sc. in Computer Science, study program \"Robotics and Machine Learning\" · 3rd year",
+          points: [
+            "Average grade: 92.2 / 100 (years 1-2, 120 ECTS credits).",
+            "Relevant courses: Mathematics for Machine Learning (92), Probability Theory and Mathematical Statistics (93), Discrete Mathematics (92), Fundamentals of Algorithms (99), Relational and Non-relational Databases (99), Web Development with Python (100), Fundamentals of Robotics and Modern Electronics (98), Digital Electronics and Robotics (97)."
+          ]
+        },
+        {
+          title: "IT Step Computer Academy, Rivne, Ukraine",
+          date: "Dec 2024 - Dec 2026 (expected)",
+          sub: "Professional Computer Education, Software Development",
+          points: ["Top marks (12/12) in all exams so far: C#/.NET, ASP.NET Core, EF Core / ADO.NET / Dapper, React, JavaScript, Python, C++, database theory, network and system programming, HTML/CSS."]
+        }
+      ]
+    },
+    {
+      title: "Machine Learning and Computer Vision",
+      items: [
+        {
+          title: "Plant Disease Classification - ML WEEK 2026 winter school (team project)",
+          date: "Jan 2026",
+          sub: "Python, PyTorch, ResNet-18, CLIP, Jupyter, CUDA",
+          project: "plant-disease",
+          points: [
+            "Task: Classify leaf photos as healthy or sick when there are few labeled images and a large pool of unlabeled images (a real agricultural use case).",
+            "We fine-tuned an ImageNet-pretrained ResNet-18 (transfer learning), used pseudo-labeling to learn from the unlabeled images, and tuned the decision threshold on the validation set. We also used image augmentation and class balancing.",
+            "Best model: F1 0.96, ROC-AUC 0.99, PR-AUC 0.99, accuracy 0.95, precision 0.97, recall 0.96. We evaluated it with ROC/PR curves and confusion matrices and compared a baseline model with the improved one.",
+            "Compared it with a CLIP zero-shot baseline (accuracy 0.71, weighted F1 about 0.73): The fine-tuned model was much better for this task.",
+            "Built a web demo: A user uploads a leaf photo and gets a prediction.",
+            "My role: ML and data analysis, the research part, the backend of the web demo, and the final presentation."
+          ]
+        },
+        {
+          title: "Courses in ML and AI",
+          date: "2024 - 2026",
+          points: ["OpenCV Bootcamp, OpenCV University (grade 100%, Jul 2026) · Deep Learning in Python, DataCamp (18 h, Aug 2026) · Machine Learning Crash Course: Linear Regression, Google (May 2025) · Artificial Intelligence Technologies in Software Development, IT Step (44 h, Nov 2024)."]
+        }
+      ]
+    },
+    {
+      title: "Research Programs",
+      items: [
+        {
+          title: "Reuse Science School and Conference 2025 (EU4Youth) - Research team lead",
+          date: "Apr - Aug 2025",
+          project: "turtle-robot",
+          points: [
+            "Led a student team in a mentored program on how to do research with existing data and open sources.",
+            "Our team designed a concept of a biomimetic robot to monitor the European pond turtle, a rare Red Book species. The robot would use cameras, thermal imaging, GPS, LiDAR/IMU, temperature, humidity and water-quality sensors, and send data wirelessly.",
+            "Presented the project poster at the Reuse Science Conference 2025."
+          ]
+        },
+        {
+          title: "Reuse Science School 2026 (Kyiv School of Economics and NGO \"GMO\") - participant, final stage",
+          date: "Oct 2026",
+          points: []
+        }
+      ]
+    },
+    {
+      title: "Software Engineering",
+      items: [
+        {
+          title: "BestAuction - full-stack online auction platform",
+          sub: "React, ASP.NET Core (.NET 10), EF Core, PostgreSQL, Docker Compose, SonarCloud",
+          project: "bestauction",
+          points: [
+            "Built both the ASP.NET Core backend and the React frontend, with an automated test project in the same repository.",
+            "Transactional bidding with minimum bid steps, balance reservation and automatic refunds.",
+            "JWT authentication with PBKDF2 password hashing; owner-only lot management; category and image administration.",
+            "Public catalog with pagination, search and category/status filters; Swagger with JWT support, health endpoint and automatic migrations.",
+            "SonarCloud quality checks; prepared a hybrid settlement schema and a blockchain module for future smart-contract auctions."
+          ]
+        },
+        {
+          title: "SteamClone - game platform",
+          sub: "C#, ASP.NET Core, EF Core, PostgreSQL, Npgsql, Swagger, React, Vite, Redux Toolkit, Material UI",
+          project: "steamclone",
+          points: [
+            "REST API with a three-layer architecture (API / BLL / DAL), EF Core migrations, automatic seed data and Swagger documentation.",
+            "React + Vite frontend with Material UI, Redux Toolkit, React Router and Axios."
+          ]
+        },
+        {
+          title: "PythonBackendAlembic - FastAPI services",
+          sub: "Python, FastAPI, SQLAlchemy, Alembic, Pydantic, PostgreSQL, Uvicorn",
+          project: "fastapi-services",
+          points: [
+            "Monorepo of five FastAPI services: Recipes and cuisines, e-books, film studios, actors and films, and a SmartLab inventory API for lab components.",
+            "Models, DTOs, repository/service layers, Alembic migrations, seed scripts and HTTP test files for manual API checks."
+          ]
+        },
+        {
+          title: "Telegram Game Catalog Bot",
+          sub: "Python, aiogram, FastAPI, SQLAlchemy, PostgreSQL, Telegram Bot API",
+          project: "telegram-bot",
+          points: [
+            "Telegram bot on top of a FastAPI game catalog: Browse games, studios and platforms; CRUD with inline buttons.",
+            "Filters by genre, rating, studio, platform and availability, search, and statistics by genre and age rating."
+          ]
+        },
+        {
+          title: "TravelUkraine - tourism web app",
+          sub: "Python, Django, SQLite, Docker, Docker Compose, Gunicorn, WhiteNoise, Azure App Service",
+          project: "travelukraine",
+          points: [
+            "List, detail and search pages and a CRUD interface for tourist places (region, image, season, recommended stay).",
+            "Containerized with Docker, served with Gunicorn and deployed to Azure App Service."
+          ]
+        },
+        {
+          title: "Diasens - product website",
+          sub: "HTML, CSS, JavaScript, Bootstrap, jQuery",
+          project: "diasens",
+          points: ["Built the full responsive frontend for a continuous glucose monitoring product: Page structure, navigation, product pages, order page, sensor installation guide and embedded videos."]
+        },
+        {
+          title: "Smaller frontend projects",
+          points: [
+            "ReactExamCars (React, Redux Toolkit, React Router, Bootstrap): Car catalog with filters by maker, year, color, engine size and price; details pages, CRUD and localStorage.",
+            "MemoryCardGame (JavaScript, CSS animations): Browser memory game with a timer, published on GitHub Pages; received a $15 grant from Hack Club Summer of Making 2025."
+          ]
+        }
+      ]
+    },
+    {
+      title: "Hardware, Embedded and Signal Processing",
+      items: [
+        {
+          title: "RX5808 5.8 GHz Spectral Analyzer - personal project (6 months)",
+          sub: "KiCad, C/C++, Python, PyQt5, pyqtgraph, pyserial, NumPy",
+          project: "rx5808",
+          points: [
+            "Designed the schematic and a four-layer PCB in KiCad with separate RF, MCU, USB/UART and power-management zones; prepared BOM and production files and ordered the board from JLCPCB.",
+            "Integrated the RX5808 receiver (SPI tuning), ATmega328P (16 MHz), BQ25703A charge controller (I2C), USB-C, CP2102N USB-UART and an SMA antenna connector.",
+            "Wrote C/C++ firmware for channel selection, ADC-based RSSI reading and serial logging.",
+            "Built a Python desktop analyzer that plots RSSI in real time; it detects a stable signal on Band F, channel 7 (5860 MHz)."
+          ]
+        },
+        {
+          title: "ESP32 Web Radar System",
+          sub: "ESP32, HC-SR04, servo, PlatformIO, ESPAsyncWebServer, WebSocket, LittleFS",
+          project: "esp32-radar",
+          points: [
+            "Working physical prototype: A servo-mounted ultrasonic sensor sweeps a sector and streams distance and angle to the browser over WiFi (AP/STA) and WebSocket.",
+            "Interrupt-based distance measurement, median filtering and a non-blocking scan loop.",
+            "Web interface served from LittleFS: Radar canvas, proximity warnings, scan history and heatmap; 3D-modeled enclosure."
+          ]
+        },
+        {
+          title: "IMU-Based Servo Stabilization Platform",
+          sub: "Arduino, MPU6050 (DMP), I2C, servo motors",
+          project: "imu-stabilizer",
+          points: [
+            "Three-axis stabilizer driven by MPU6050 quaternion and yaw/pitch/roll data with signal smoothing.",
+            "Added I2C timeout protection to recover from bus hangs caused by servo noise."
+          ]
+        },
+        {
+          title: "Mecanum-Wheel Robots: Autonomous IR Robot and Bluetooth Robot",
+          sub: "Arduino UNO, L293D motor shield, 4 DC motors, mecanum wheels, IR sensors, Bluetooth",
+          project: "ir-robot",
+          points: [
+            "Autonomous four-motor platform that reacts to IR obstacle sensors, with PWM speed control, smooth acceleration, exponential braking and automatic evasive movement.",
+            "Reworked it into a Bluetooth-controlled robot with diagonal movement, speed control, lights, buzzer, battery voltage monitoring and front/rear collision protection."
+          ]
+        },
+        {
+          title: "Other embedded projects",
+          points: [
+            "ESP32 Web Thermostat (ESP32, DHT11, relay): Embedded web server with a JSON API (/readings, /set-target), relay control by target temperature, and access-point fallback when WiFi is not available.",
+            "LED Matrix Tetris Console (Arduino UNO, C++, PlatformIO): Component-based architecture (board, renderer, display, input, sound), joystick control, several LED matrix modules and a custom enclosure."
+          ]
+        }
+      ]
+    },
+    {
+      title: "Other Courses",
+      items: [
+        { points: ["DataCamp: Introduction to SQL, Intermediate SQL, Joining Data in SQL, Introduction to NoSQL (Feb - Apr 2026); Git Fundamentals (7 h, Aug 2026) · ITVDN: JavaScript Starter (Apr 2025) · Python Backend and Digital Accessibility training (2025)."] }
+      ]
+    },
+    {
+      title: "Skills",
+      items: [
+        {
+          points: [
+            "Programming: Python, C/C++, C#, JavaScript, SQL",
+            "ML and vision: PyTorch, transfer learning, fine-tuning, pseudo-labeling, model evaluation (F1, ROC/PR, confusion matrix), OpenCV, NumPy, Jupyter",
+            "Backend: ASP.NET Core, Entity Framework Core, FastAPI, Django, SQLAlchemy, Alembic, REST APIs, JWT, Swagger/OpenAPI",
+            "Frontend: React, Redux Toolkit, Vite, Material UI, Bootstrap, HTML5/CSS3",
+            "Data and DevOps: PostgreSQL, SQLite, NoSQL basics, Git/GitHub, Docker, Docker Compose, Azure App Service, SonarCloud, Gunicorn",
+            "Embedded and hardware: ESP32, ATmega328P, Arduino, PlatformIO, KiCad (4-layer PCB), SPI, I2C, UART, ADC, PWM, interrupts, WiFi, WebSocket, Bluetooth; PyQt5 tools",
+            "Languages: Ukrainian (native), English (intermediate, B1+; studying towards B2)"
+          ]
+        }
+      ]
+    },
+    {
+      title: "Other",
+      items: [
+        {
+          points: [
+            "Volunteer web developer for the grant project \"Data Analytics Bootcamp for Developers\" (May - Aug 2025): Built the project website.",
+            "Volleyball since 2017: Team captain in Ukraine's Second League (season 2025-26)."
+          ]
+        }
+      ]
+    },
+    {
+      title: "Role Interests",
+      items: [
+        { points: ["I am looking for a role as a research engineer in machine learning or computer vision. I would also be glad to work as a software engineer or as an engineer on hardware and embedded projects, because these areas are also very interesting to me."] }
+      ]
+    }
+  ]
+};

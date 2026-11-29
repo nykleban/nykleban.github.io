@@ -1,0 +1,357 @@
+/* Shared page code: side panel, footer, cards, image viewer, and the code for each page. */
+
+const ROOT = document.body.dataset.root || "";
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function icon(name) { return ICONS[name] || ""; }
+function ext(url) { return `href="${esc(url)}" target="_blank" rel="noopener"`; }
+
+/* ---------- Side panel and footer ---------- */
+function renderSidebar(page) {
+  const home = page === "home" ? "" : ROOT + "index.html";
+  const nav = [
+    ["about", "About"], ["projects", "Projects"], ["education", "Education"],
+    ["certificates", "Certificates and events"], ["skills", "Skills"], ["beyond", "Beyond code"], ["contact", "Contact"]
+  ].map(([id, label]) => `<a href="${home}#${id}" data-sec="${id}">${label}</a>`).join("");
+
+  document.getElementById("sidebar").innerHTML = `
+    <div class="side-top">
+      <a class="monogram" href="${ROOT}index.html" aria-label="Home">NK</a>
+      <div>
+        <p class="side-name"><a href="${ROOT}index.html">${esc(PROFILE.name)}</a></p>
+        <p class="side-tagline">${esc(PROFILE.tagline)}</p>
+      </div>
+    </div>
+    <div class="side-links">
+      <a class="btn primary" href="${ROOT}${PROFILE.cv}" download>${icon("download")} Download CV</a>
+      <a class="btn" ${ext(PROFILE.github)}>${icon("github")} GitHub</a>
+      <a class="btn" ${ext(PROFILE.linkedin)}>${icon("linkedin")} LinkedIn</a>
+      <a class="btn" href="mailto:${PROFILE.email}">${icon("mail")} Email</a>
+    </div>
+    <nav class="side-nav" aria-label="Sections">
+      ${nav}
+      <span class="sep"></span>
+      <a href="${ROOT}cv.html" class="${page === "cv" ? "active" : ""}">CV</a>
+      <a href="${ROOT}repositories.html" class="${page === "repos" ? "active" : ""}">Repositories</a>
+    </nav>
+    <div class="side-contacts">
+      <a href="mailto:${PROFILE.email}">${icon("mail")} ${esc(PROFILE.email)}</a>
+      <a ${ext(PROFILE.telegram)}>${icon("telegram")} Telegram ${esc(PROFILE.telegramHandle)}</a>
+      <a ${ext(PROFILE.github)}>${icon("github")} github.com/${esc(PROFILE.githubUser)}</a>
+    </div>`;
+}
+
+function renderFooter() {
+  const year = new Date().getFullYear();
+  document.getElementById("footer").innerHTML = `
+    <div class="footer" id="contact">
+      <div>
+        <h2>Contact</h2>
+        <p>Write to me at <a href="mailto:${PROFILE.email}">${esc(PROFILE.email)}</a> or on Telegram <a ${ext(PROFILE.telegram)}>${esc(PROFILE.telegramHandle)}</a>.</p>
+      </div>
+      <div class="footer-icons">
+        <a class="icon-link" href="mailto:${PROFILE.email}" aria-label="Email">${icon("mail")}</a>
+        <a class="icon-link" ${ext(PROFILE.github)} aria-label="GitHub">${icon("github")}</a>
+        <a class="icon-link" ${ext(PROFILE.linkedin)} aria-label="LinkedIn">${icon("linkedin")}</a>
+        <a class="icon-link" ${ext(PROFILE.telegram)} aria-label="Telegram">${icon("telegram")}</a>
+      </div>
+    </div>
+    <p class="copyright">&copy; ${year} ${esc(PROFILE.name)}. Template idea: Unemployables Portfolio Template (CC0). Icons: Devicon, Simple Icons, Octicons.</p>`;
+}
+
+/* ---------- Small building blocks ---------- */
+function chip(t) {
+  if (SKILLS[t]) return `<span class="chip"><img src="${ROOT}assets/icons/skills/${t}.svg" alt="">${esc(SKILLS[t])}</span>`;
+  return `<span class="chip">${esc(t)}</span>`;
+}
+function chips(list) { return `<div class="chips">${list.map(chip).join("")}</div>`; }
+
+function linkButtons(l, cls) {
+  const b = [];
+  if (l.github) b.push(`<a class="btn ${cls}" ${ext(l.github)}>${icon("github")} GitHub</a>`);
+  if (l.live) b.push(`<a class="btn ${cls}" ${ext(l.live)}>${icon("link-external")} Live</a>`);
+  (l.videos || []).forEach(v => b.push(`<a class="btn ${cls}" ${ext(v.url)}>${icon("play")} ${esc(v.label)}</a>`));
+  if (l.drive) b.push(`<a class="btn ${cls}" ${ext(l.drive)}>${icon("drive")} Drive</a>`);
+  (l.extra || []).forEach(v => b.push(`<a class="btn ${cls}" ${ext(v.url)}>${icon("link-external")} ${esc(v.label)}</a>`));
+  return b.join("");
+}
+
+function projectUrl(id) { return `${ROOT}project.html?id=${encodeURIComponent(id)}`; }
+
+function projectCard(p) {
+  const url = projectUrl(p.id);
+  const iconTech = p.tech.filter(t => SKILLS[t]).slice(0, 3);
+  const media = p.images.length
+    ? `<a class="card-media" href="${url}" tabindex="-1" aria-hidden="true"><img src="${ROOT}${p.images[0].src}" alt="" loading="lazy"></a>`
+    : `<a class="card-media icons" href="${url}" tabindex="-1" aria-hidden="true">${iconTech.map(t => `<img src="${ROOT}assets/icons/skills/${t}.svg" alt="">`).join("")}</a>`;
+  return `
+    <article class="card" data-cat="${p.category}">
+      ${media}
+      <div class="card-body">
+        <div class="card-head">
+          <span class="repo-ic">${icon("repo")}</span>
+          <div>
+            <h3 class="card-title"><a href="${url}">${esc(p.title)}</a>${p.team ? `<span class="badge">Team project</span>` : ""}</h3>
+            ${p.subtitle ? `<p class="card-sub">${esc(p.subtitle)}</p>` : ""}
+          </div>
+        </div>
+        <p class="card-text">${esc(p.short)}</p>
+        ${chips(p.tech.slice(0, 6))}
+        <div class="card-actions">
+          ${linkButtons(p.links, "small")}
+          <a class="btn small" href="${url}">Details ${icon("arrow-right")}</a>
+        </div>
+      </div>
+    </article>`;
+}
+
+/* ---------- Image viewer ---------- */
+function setupViewer() {
+  const d = document.createElement("dialog");
+  d.className = "viewer";
+  d.innerHTML = `<button class="close" aria-label="Close">${icon("x")}</button><img alt=""><p></p>`;
+  document.body.appendChild(d);
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest(".close")) d.close(); });
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-full]");
+    if (!t) return;
+    d.querySelector("img").src = t.dataset.full;
+    d.querySelector("img").alt = t.dataset.caption || "";
+    d.querySelector("p").textContent = t.dataset.caption || "";
+    d.showModal();
+  });
+}
+
+/* ---------- Home page ---------- */
+function renderHome() {
+  document.getElementById("about-text").innerHTML = ABOUT.map(p => `<p>${esc(p)}</p>`).join("");
+
+  // Projects + filter
+  const grid = document.getElementById("project-grid");
+  const filters = document.getElementById("filters");
+  filters.innerHTML = CATEGORIES.map(c => {
+    const n = c.id === "all" ? PROJECTS.length : PROJECTS.filter(p => p.category === c.id).length;
+    return `<button class="filter" data-cat="${c.id}" aria-pressed="${c.id === "all"}">${esc(c.label)}<span class="count">${n}</span></button>`;
+  }).join("");
+  const show = cat => {
+    grid.innerHTML = PROJECTS.filter(p => cat === "all" || p.category === cat).map(projectCard).join("");
+    filters.querySelectorAll(".filter").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === cat));
+  };
+  filters.addEventListener("click", e => {
+    const b = e.target.closest(".filter");
+    if (!b) return;
+    show(b.dataset.cat);
+    history.replaceState(null, "", b.dataset.cat === "all" ? "#projects" : "#projects/" + b.dataset.cat);
+  });
+  const m = location.hash.match(/^#projects\/(\w+)/);
+  show(m && CATEGORIES.some(c => c.id === m[1]) ? m[1] : "all");
+
+  // Education
+  document.getElementById("edu").innerHTML = EDUCATION.map(e => `
+    <div class="edu-item">
+      <span class="edu-ic">${icon("mortar-board")}</span>
+      <div><h3>${esc(e.school)}</h3><p>${esc(e.degree)}</p><p>${esc(e.place)}</p></div>
+      <span class="edu-dates">${esc(e.dates)}</span>
+    </div>`).join("");
+
+  // Certificates and events
+  const certCard = c => `
+    <div class="cert">
+      <button class="cert-thumb" data-full="${ROOT}${c.img}" data-caption="${esc(c.title)}" aria-label="Open image: ${esc(c.title)}">
+        <img src="${ROOT}${c.img}" alt="" loading="lazy">
+      </button>
+      <div class="cert-body">
+        <p class="cert-title">${esc(c.title)}</p>
+        <p class="cert-meta">${esc(c.org)} · ${esc(c.date)}</p>
+        ${c.note ? `<p class="cert-note">${esc(c.note)}</p>` : ""}
+        ${(c.url || c.project) ? `<div class="cert-links">
+          ${c.project ? `<a href="${projectUrl(c.project)}">Project ${icon("arrow-right")}</a>` : ""}
+          ${c.url ? `<a ${ext(c.url)}>Link ${icon("link-external")}</a>` : ""}
+        </div>` : ""}
+      </div>
+    </div>`;
+  document.getElementById("events").innerHTML = EVENTS.map(certCard).join("");
+  document.getElementById("courses").innerHTML = COURSE_GROUPS.map(g => `
+    <h3 class="sub-title">${esc(g.label)}</h3>
+    <div class="cert-grid">${COURSES.filter(c => c.group === g.id).map(certCard).join("")}</div>`).join("");
+
+  // Skills
+  document.getElementById("skill-groups").innerHTML = SKILL_GROUPS.map(g => `
+    <div class="skill-group">
+      <h3>${esc(g.label)}</h3>
+      <div class="skill-icons">${g.icons.map(i => `<div class="skill"><img src="assets/icons/skills/${i}.svg" alt="">${esc(SKILLS[i])}</div>`).join("")}</div>
+      ${g.more.length ? `<p class="skill-more"><b>Also:</b> ${g.more.map(esc).join(", ")}</p>` : ""}
+    </div>`).join("");
+  document.getElementById("langs").innerHTML = `<span><b>Languages:</b></span>` +
+    LANGUAGES.map(l => `<span><b>${esc(l.name)}</b> - ${esc(l.level)}</span>`).join("");
+
+  // Beyond code
+  document.getElementById("beyond-list").innerHTML = BEYOND.map(b => `
+    <div class="beyond-item"><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></div>`).join("");
+
+  // Highlight the current section in the side panel
+  const links = [...document.querySelectorAll(".side-nav a[data-sec]")];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) links.forEach(a => a.classList.toggle("active", a.dataset.sec === en.target.id));
+    });
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  document.querySelectorAll("main section[id]").forEach(s => io.observe(s));
+}
+
+/* ---------- Project page ---------- */
+function renderProject() {
+  const id = new URLSearchParams(location.search).get("id");
+  const i = PROJECTS.findIndex(p => p.id === id);
+  const el = document.getElementById("project");
+  if (i < 0) {
+    el.innerHTML = `<p>Project not found. <a href="index.html#projects">Back to all projects</a></p>`;
+    return;
+  }
+  const p = PROJECTS[i];
+  const cat = CATEGORIES.find(c => c.id === p.category);
+  document.title = `${p.title} - ${PROFILE.name}`;
+  const prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length];
+  const next = PROJECTS[(i + 1) % PROJECTS.length];
+  const block = (title, html) => html ? `<div class="p-block p-text"><h2>${title}</h2>${html}</div>` : "";
+  const cover = p.images[0];
+
+  el.innerHTML = `
+    <a class="back" href="index.html#projects/${p.category}">${icon("arrow-left")} ${esc(cat.label)}</a>
+    <div class="p-head">
+      <h1 class="p-title">${esc(p.title)}${p.team ? ` <span class="badge">Team project</span>` : ""}</h1>
+      <p class="p-sub">${esc([p.subtitle, p.date].filter(Boolean).join(" · "))}</p>
+      <div class="p-actions">${linkButtons(p.links, "")}</div>
+    </div>
+    ${cover ? `<div class="p-cover"><button data-full="${cover.src}" data-caption="${esc(cover.caption)}" aria-label="Open image"><img src="${cover.src}" alt="${esc(cover.caption)}"></button></div>` : ""}
+    <div class="p-blocks">
+      <div class="p-text">${p.about.map(t => `<p>${esc(t)}</p>`).join("")}</div>
+      ${block("What it does", p.features ? `<ul>${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : "")}
+      ${block("My role", p.role ? `<p>${esc(p.role)}</p>` : "")}
+      ${block("Result", p.result ? `<p>${esc(p.result)}</p>` : "")}
+      <div class="p-block"><h2>Technologies</h2>${chips(p.tech)}</div>
+      ${p.images.length > 1 ? `<div class="p-block"><h2>Gallery</h2><div class="gallery">${p.images.map(im => `
+        <figure><button data-full="${im.src}" data-caption="${esc(im.caption)}" aria-label="Open image: ${esc(im.caption)}"><img src="${im.src}" alt="${esc(im.caption)}" loading="lazy"></button>
+        <figcaption>${esc(im.caption)}</figcaption></figure>`).join("")}</div></div>` : ""}
+    </div>
+    <div class="p-nav">
+      <a href="${projectUrl(prev.id)}">${icon("arrow-left")} ${esc(prev.title)}</a>
+      <a href="${projectUrl(next.id)}">${esc(next.title)} ${icon("arrow-right")}</a>
+    </div>`;
+}
+
+/* ---------- Repositories page ---------- */
+const LANG_COLORS = {
+  "C++": "#f34b7d", "C#": "#178600", "Python": "#3572A5", "JavaScript": "#f1e05a", "HTML": "#e34c26",
+  "Jupyter Notebook": "#DA5B0B", "TypeScript": "#3178c6", "CSS": "#563d7c", "C": "#555555", "Java": "#b07219"
+};
+const FALLBACK_LANG = {
+  "nykleban/rx5808-video-receiver": "C++", "anbgou/ml_week": "Jupyter Notebook", "nykleban/ESP32-WEB-Radar-System": "HTML",
+  "Project-Organization-2026/Auction-react-aspnet": "C#", "nykleban/SteamClone": "C#", "nykleban/PythonBackendAlembic": "Python",
+  "nykleban/TravelUkraine_Django": "HTML", "nykleban/ArduinoLabs": "C++", "nykleban/Ping-Pong-robot": "C++",
+  "nykleban/MemoryCardGame": "JavaScript", "nykleban/ReactExamCars": "JavaScript"
+};
+
+function repoCard(full, desc, info, project) {
+  const [owner, name] = full.split("/");
+  const lang = (info && info.language) || FALLBACK_LANG[full];
+  const meta = [];
+  if (lang) meta.push(`<span><i class="dot" style="background:${LANG_COLORS[lang] || "#8b9692"}"></i>${esc(lang)}</span>`);
+  if (info) {
+    meta.push(`<span>${icon("star")} ${info.stargazers_count}</span>`);
+    meta.push(`<span>${icon("repo-forked")} ${info.forks_count}</span>`);
+    meta.push(`<span>Updated ${new Date(info.pushed_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</span>`);
+  }
+  if (project) meta.push(`<a href="${projectUrl(project)}">Project page ${icon("arrow-right")}</a>`);
+  return `
+    <div class="repo">
+      <div class="repo-name">${icon("repo")}<a ${ext("https://github.com/" + full)}>${owner !== PROFILE.githubUser ? `<span class="repo-owner">${esc(owner)}/</span>` : ""}${esc(name)}</a></div>
+      ${desc ? `<p>${esc(desc)}</p>` : ""}
+      <div class="repo-meta">${meta.join("")}</div>
+    </div>`;
+}
+
+async function renderRepos() {
+  const featured = document.getElementById("featured-repos");
+  const more = document.getElementById("more-repos");
+  featured.innerHTML = FEATURED_REPOS.map(r => repoCard(r.repo, r.desc, null, r.project)).join("");
+
+  try {
+    const user = PROFILE.githubUser;
+    const [u, repos] = await Promise.all([
+      fetch(`https://api.github.com/users/${user}`).then(r => { if (!r.ok) throw 0; return r.json(); }),
+      fetch(`https://api.github.com/users/${user}/repos?per_page=100&sort=pushed`).then(r => { if (!r.ok) throw 0; return r.json(); })
+    ]);
+    const extra = await Promise.all(FEATURED_REPOS.filter(r => !r.repo.startsWith(user + "/"))
+      .map(r => fetch(`https://api.github.com/repos/${r.repo}`).then(x => x.ok ? x.json() : null).catch(() => null)));
+    const byName = {};
+    repos.concat(extra.filter(Boolean)).forEach(r => byName[r.full_name] = r);
+
+    featured.innerHTML = FEATURED_REPOS.map(r => repoCard(r.repo, r.desc, byName[r.repo], r.project)).join("");
+
+    const own = repos.filter(r => !r.fork);
+    const featuredSet = new Set(FEATURED_REPOS.map(r => r.repo.toLowerCase()));
+    const rest = own.filter(r => !featuredSet.has(r.full_name.toLowerCase()));
+    more.innerHTML = rest.map(r => repoCard(r.full_name, r.description, r, null)).join("") || `<p class="muted">No other public repositories.</p>`;
+
+    const langs = {};
+    own.forEach(r => { if (r.language) langs[r.language] = (langs[r.language] || 0) + 1; });
+    const total = Object.values(langs).reduce((a, b) => a + b, 0);
+    const sorted = Object.entries(langs).sort((a, b) => b[1] - a[1]);
+    const since = new Date(u.created_at).getFullYear();
+
+    document.getElementById("gh-stats").innerHTML = `
+      <div class="stats">
+        <div class="stat"><b>${u.public_repos}</b><span>Public repositories</span></div>
+        <div class="stat"><b>${sorted.length}</b><span>Main languages</span></div>
+        <div class="stat"><b>${FEATURED_REPOS.length}</b><span>Project repositories</span></div>
+        <div class="stat"><b>${since}</b><span>On GitHub since</span></div>
+      </div>
+      <div class="lang-bar">${sorted.map(([l, n]) => `<span title="${esc(l)}" style="width:${(n / total) * 100}%;background:${LANG_COLORS[l] || "#8b9692"}"></span>`).join("")}</div>
+      <div class="lang-list">${sorted.map(([l, n]) => `<span><i class="dot" style="background:${LANG_COLORS[l] || "#8b9692"}"></i>${esc(l)} ${Math.round((n / total) * 100)}%</span>`).join("")}</div>
+      <p class="note">Main language of each public repository, live data from GitHub.</p>`;
+  } catch (e) {
+    document.getElementById("gh-stats").innerHTML = `<p class="muted">GitHub data could not be loaded right now. <a ${ext(PROFILE.github)}>Open my GitHub profile</a>.</p>`;
+    more.innerHTML = `<p class="muted"><a ${ext(PROFILE.github + "?tab=repositories")}>See all repositories on GitHub</a>.</p>`;
+  }
+}
+
+/* ---------- CV page ---------- */
+function renderCV() {
+  document.getElementById("cv-head").innerHTML = `
+    <div>
+      <h1 class="cv-name">${esc(PROFILE.name)}</h1>
+      <p class="cv-contacts">${esc(CV.location)} · <a href="mailto:${PROFILE.email}">${esc(PROFILE.email)}</a> ·
+        <a ${ext(PROFILE.github)}>github.com/${esc(PROFILE.githubUser)}</a> ·
+        <a ${ext(PROFILE.linkedin)}>LinkedIn</a></p>
+      <p class="cv-interests"><b>Research interests:</b> ${esc(CV.interests)}</p>
+    </div>
+    <a class="btn primary" href="${PROFILE.cv}" download>${icon("download")} Download PDF</a>`;
+  document.getElementById("cv-body").innerHTML = CV.sections.map(sec => `
+    <section class="cv-section">
+      <h2>${esc(sec.title)}</h2>
+      ${sec.items.map(it => `
+        <div class="cv-item">
+          <div class="cv-date">${it.date ? `<span>${esc(it.date)}</span>` : ""}</div>
+          <div class="cv-main">
+            ${it.title ? `<h3>${esc(it.title)}${it.project ? ` <a class="cv-proj" href="${projectUrl(it.project)}">Project ${icon("arrow-right")}</a>` : ""}</h3>` : ""}
+            ${it.sub ? `<p class="cv-sub">${esc(it.sub)}</p>` : ""}
+            ${it.points.length ? `<ul>${it.points.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+          </div>
+        </div>`).join("")}
+    </section>`).join("");
+}
+
+/* ---------- Start ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  const page = document.body.dataset.page;
+  renderSidebar(page);
+  renderFooter();
+  setupViewer();
+  if (page === "home") renderHome();
+  if (page === "project") renderProject();
+  if (page === "repos") renderRepos();
+  if (page === "cv") renderCV();
+});

@@ -27,7 +27,7 @@ const PROFILE = {
   telegram: "https://t.me/nykleban",
   telegramHandle: "@nykleban",
   instagram: "https://www.instagram.com/nykleban/",
-  photo: "assets/img/avatar.svg",   // put your photo here later, for example "assets/img/profile.webp"
+  photo: "assets/img/profile.webp",   // your photo; "assets/img/avatar.svg" = pixel boy
   photoCaption: "Ostroh, Ukraine",
   sideInfo: ["CS student · Robotics and ML", "Ostroh, Ukraine"],
   cv: "files/Nazar_Kleban_CV.pdf"
@@ -77,13 +77,16 @@ const PROJECTS = [
     short: "A model that tells healthy leaves from sick leaves by photo. We had few labeled images and many unlabeled ones.",
     about: [
       "This is a team project from ML WEEK 2026, a winter school on machine learning in a hackathon format. It took place on 26-30 January 2026 at the National University of Ostroh Academy.",
-      "The task was a real agricultural case: classify leaf photos as healthy or sick when there are only a few labeled images and a large pool of unlabeled images.",
-      "We fine-tuned an ImageNet-pretrained ResNet-18 (transfer learning), used pseudo-labeling to learn from the unlabeled images and tuned the decision threshold on the validation set. We also used image augmentation and class balancing."
+      "The task was a real agricultural case: Classify leaf photos as healthy or sick when there are only a few labeled images and a large pool of unlabeled images.",
+      "We built the full research pipeline in a Jupyter notebook. First we fixed the random seed and made a simple rule: The test set is never used for training, pseudo-labels or choosing the threshold. Then we checked the dataset, counted images in each class and looked at the class imbalance.",
+      "The first model (v1) was an ImageNet-pretrained ResNet-18. We trained only the last layer first and then fine-tuned the last block. Next, v1 predicted labels for 5000 unlabeled images. We kept only confident predictions (for example 0.90 or higher), balanced them by class and added them to the training set. The second model (v2) learned from real and pseudo-labeled images, with a smaller weight for pseudo-labels and early stopping.",
+      "We also tried CLIP in zero-shot mode with several text prompts and compared it with our CNN."
     ],
     features: [
       "Classifies leaf images into two classes: healthy and sick.",
-      "Compares a baseline model with an improved model.",
-      "Uses pseudo-labeling to learn from unlabeled images.",
+      "Chooses the decision threshold on the validation set to get the best F1-score.",
+      "Uses pseudo-labeling to learn from 5000 unlabeled images.",
+      "Compares Model v1 and Model v2 with ROC/PR curves and confusion matrices.",
       "Compares the CNN with a CLIP zero-shot baseline.",
       "Has a web demo: A user uploads a leaf photo and gets a prediction."
     ],
@@ -112,16 +115,18 @@ const PROJECTS = [
     category: "software",
     short: "An online auction with an ASP.NET Core backend and a React frontend. Bids, balance reservation and automatic refunds.",
     about: [
-      "BestAuction is a full-stack online auction platform. I built both the ASP.NET Core backend and the React frontend, with an automated test project in the same repository."
+      "BestAuction is a full-stack online auction platform. I built both the ASP.NET Core backend and the React frontend, with an automated test project in the same repository.",
+      "Users register and log in, create lots with images, place bids and follow their own lots. Money for a bid is reserved on the user's balance, and if somebody places a higher bid, the money goes back automatically. The balance is simulated, so users can top it up for testing.",
+      "The backend has central error handling, CORS settings, Swagger with JWT support and a health endpoint. The database is PostgreSQL, and migrations run automatically. I also prepared a database schema and a blockchain module for future auctions with MetaMask and smart contracts."
     ],
     features: [
       "Transactional bidding with minimum bid steps, balance reservation and automatic refunds.",
-      "JWT authentication with PBKDF2 password hashing.",
-      "Only the owner can manage a lot. Admin pages for categories and images.",
+      "JWT registration and login with PBKDF2 password hashing.",
+      "Only the owner can edit, delete or complete a lot.",
+      "User profile, history of created lots and simulated balance top-ups.",
       "Public catalog with pagination, search and filters by category and status.",
-      "Swagger with JWT support, a health endpoint and automatic migrations.",
-      "SonarCloud quality checks.",
-      "A prepared hybrid settlement schema and a blockchain module for future smart-contract auctions."
+      "Admin pages for categories and lot images.",
+      "SonarCloud quality checks and an automated test project."
     ],
     tech: ["csharp", "dotnetcore", "entityframeworkcore", "postgresql", "react", "docker", "jwt", "swagger", "sonarcloud"],
     links: { github: "https://github.com/Project-Organization-2026/Auction-react-aspnet" },
@@ -135,8 +140,15 @@ const PROJECTS = [
     short: "A clone of the Steam game platform: ASP.NET Core REST API with three layers and a React frontend.",
     about: [
       "A full-stack clone of the Steam game platform.",
-      "The backend is an ASP.NET Core REST API with a three-layer architecture (API / BLL / DAL), Entity Framework Core, PostgreSQL, migrations, Swagger documentation and automatic seed data.",
-      "The frontend uses React and Vite with Material UI, Redux Toolkit, React Router and Axios."
+      "The backend is an ASP.NET Core REST API with a three-layer architecture: API, business logic (BLL) and data access (DAL). The data model has developers, games, genres and game images. A developer has many games, a game has many images, and games and genres are connected many-to-many.",
+      "Data access uses a generic repository and separate repositories for games, developers, genres and images. On the first start, a seeder fills the database with 10 genres and 10 real game studios with their games, for example Rockstar Games, CD Projekt RED and Valve.",
+      "The frontend uses React and Vite with Material UI, Redux Toolkit, React Router and Axios. It talks to the API, and CORS is set up for it."
+    ],
+    features: [
+      "REST API endpoints for games and genres, documented in Swagger.",
+      "EF Core migrations and automatic seed data.",
+      "Three-layer architecture with repositories.",
+      "React frontend with Redux Toolkit state and React Router pages."
     ],
     tech: ["csharp", "dotnetcore", "entityframeworkcore", "postgresql", "swagger", "react", "vitejs", "redux", "materialui", "axios"],
     links: { github: "https://github.com/nykleban/SteamClone" },
@@ -149,8 +161,15 @@ const PROJECTS = [
     category: "software",
     short: "A monorepo of five FastAPI services, from recipes and e-books to a SmartLab inventory API for lab components.",
     about: [
-      "A monorepo with five learning backend projects on FastAPI: recipes and cuisines, e-books, film studios, actors and films, and a SmartLab Inventory API for lab components.",
-      "Each project has models, DTOs, repository and service layers, Alembic migrations, seed scripts and HTTP test files for manual API checks."
+      "A monorepo with my learning backend projects on FastAPI. Each folder is a separate service.",
+      "The services are: cuisineLab (recipes and cuisines), lab6books (e-books), movieStudio (film studios, actors and films), SmartLab Inventory API (a list of lab components) and a game catalog that is used by my Telegram bot.",
+      "Each project has SQLAlchemy models, Pydantic DTOs, repository and service layers, Alembic migrations, seed scripts with test data and HTTP files for manual API checks. The services run on Uvicorn with PostgreSQL."
+    ],
+    features: [
+      "Five separate FastAPI services in one repository.",
+      "Repository and service layers between the API and the database.",
+      "Database changes with Alembic migrations.",
+      "Seed scripts and HTTP test files for quick checks."
     ],
     tech: ["python", "fastapi", "sqlalchemy", "pydantic", "postgresql", "Alembic", "Uvicorn", "restapi"],
     links: { github: "https://github.com/nykleban/PythonBackendAlembic" },
@@ -163,13 +182,15 @@ const PROJECTS = [
     category: "software",
     short: "A Telegram bot for a game catalog: browse games, studios and platforms, edit them with inline buttons and use filters.",
     about: [
-      "A bot and backend project inside the PythonBackendAlembic repository. It connects a FastAPI game catalog API with a Telegram bot on aiogram."
+      "A bot and backend project inside the PythonBackendAlembic repository. It connects a FastAPI game catalog API with a Telegram bot on aiogram.",
+      "The user does not need to know the API: The bot shows menus and inline buttons, sends requests to the API and shows the answers as messages. The bot has commands like /start, /help, /list, /stats and /menu."
     ],
     features: [
       "Browse games, studios and platforms.",
       "Create, edit and delete records with inline buttons.",
       "Filters by genre, rating, studio, platform and availability, and search.",
-      "Statistics by genre and age rating."
+      "Statistics by genre and age rating.",
+      "Menu and keyboard commands for quick navigation."
     ],
     tech: ["python", "telegram", "fastapi", "sqlalchemy", "pydantic", "postgresql", "aiogram", "Alembic"],
     links: { github: "https://github.com/nykleban/PythonBackendAlembic/tree/main/tgBot" },
@@ -182,8 +203,18 @@ const PROJECTS = [
     category: "software",
     short: "A Django web app about tourist places in Ukraine. It runs in Docker and is deployed to Azure App Service.",
     about: [
-      "A web app for tourist places in Ukraine. Each place has a name, a description, a region, an image, a recommended length of stay and a season.",
-      "The app has list, detail and search pages and a CRUD interface to add, edit and delete places. It is containerized with Docker, served with Gunicorn and deployed to Azure App Service."
+      "A web app for tourist places in Ukraine: Cities, castles, mountains, parks and other locations that are worth a visit.",
+      "Each place has a name, a description, a region, a main image and a gallery of extra photos, a recommended length of stay and the best season (for example summer or any season). The home page has a slider with places and short blocks about cities, nature and history.",
+      "Users can see the list of places, open a page with details and a gallery, search places by name and open a random place. They can also add places to favourites. The favourites list is saved in the user session, so no account is needed.",
+      "For editing there is a separate admin panel where I can add, edit and delete places. The project is split into two Django apps: places and favourites.",
+      "The app runs in Docker with Docker Compose. Gunicorn serves the app, WhiteNoise serves static files, and the site is deployed to Azure App Service."
+    ],
+    features: [
+      "Home page, list of places and a details page with a photo gallery.",
+      "Search by name and a \"random place\" button.",
+      "Favourites saved in the session: add and remove places.",
+      "Admin panel with create, edit and delete forms.",
+      "Docker, Gunicorn, WhiteNoise and deployment to Azure App Service."
     ],
     tech: ["python", "django", "sqlite", "html5", "css3", "docker", "gunicorn", "azure", "WhiteNoise"],
     links: {
@@ -206,7 +237,8 @@ const PROJECTS = [
     short: "A responsive website for a continuous glucose monitoring product: product pages, an order page and a sensor installation guide.",
     about: [
       "A frontend website for selling a SIBIONICS/Diasens product for continuous glucose monitoring. It was published on a real domain.",
-      "I did the full frontend work: page structure, layout, responsive design, navigation, content, product blocks, the order page and the sensor installation guide with embedded videos."
+      "The site has four main pages: the home page, a page about the product, an order page and a page with installation instructions for the sensor with embedded videos.",
+      "I did the full frontend work: page structure, layout, responsive design for phones, navigation, content and product blocks."
     ],
     tech: ["html5", "css3", "javascript", "bootstrap", "jquery"],
     links: { drive: DRIVE.web },
@@ -223,8 +255,9 @@ const PROJECTS = [
     category: "web",
     short: "A browser memory game with a timer. Published on GitHub Pages; it got a $15 grant from Hack Club Summer of Making 2025.",
     about: [
-      "An interactive browser memory game. The player opens cards and looks for pairs of logos. There is a timer, a difficulty setting and a menu.",
-      "I made it for Hack Club Summer of Making 2025 and published it on GitHub Pages. I received a $15 grant for this project."
+      "An interactive browser memory game. The player opens two cards at a time and looks for pairs of company logos. When the logos match, the cards stay open.",
+      "The game has a main menu with a new game button, a difficulty setting, sound volume and a record. During the game there is a timer, and the player can go back to the menu at any time. Cards turn with a CSS animation, and the layout works on desktop and on phones.",
+      "I made the game for Hack Club Summer of Making 2025 and published it on GitHub Pages. I received a $15 grant for this project."
     ],
     tech: ["javascript", "html5", "css3", "CSS animations", "GitHub Pages"],
     links: {
@@ -247,7 +280,8 @@ const PROJECTS = [
     short: "A React car catalog with filters by maker, year, color, engine size and price, plus details pages and CRUD.",
     about: [
       "A React app for a car catalog. You can see a list of cars, filter it by maker, year, color, engine size and price, open a details page and add, edit or delete records.",
-      "Data for each maker can be loaded separately. The state of the catalog is saved in the browser with localStorage."
+      "Cars for some makers (Tesla, Honda, Toyota, BMW) can be loaded from a public API. Some car details are generated randomly, and car photos come from Unsplash.",
+      "The state of the catalog is kept with Redux Toolkit and saved in the browser with localStorage, so the data stays after a page reload. There is also a button to clear all cars."
     ],
     tech: ["react", "redux", "reactrouter", "bootstrap", "javascript", "localStorage"],
     links: { github: "https://github.com/nykleban/ReactExamCars", drive: DRIVE.web },
@@ -263,14 +297,17 @@ const PROJECTS = [
     short: "My own four-layer PCB with an RF receiver and a Python tool that shows the signal level (RSSI) in real time.",
     about: [
       "A hardware and software system to receive and analyze an analog FPV video signal in the 5.8 GHz band. It combines my own PCB, the RX5808 RF module, an ATmega328P microcontroller, a power system and a Python interface for real-time RSSI monitoring.",
-      "I designed the board in KiCad and ordered it from JLCPCB."
+      "I designed the board in KiCad as a four-layer PCB, 1.6 mm thick. The noisy switching power block with the BQ25703A charger is placed far from the analog RF receiver. RF, MCU, USB/UART and power parts have separate zones, and ground planes help to reduce noise for the analog measurements.",
+      "The ATmega328P runs on a 16 MHz crystal. The firmware tunes the RX5808 to a channel over SPI, reads the RSSI level with the ADC, talks to the charger over I2C and prints band, channel, frequency and RSSI to the serial port.",
+      "The desktop analyzer in Python reads this data and draws the signal level in real time, so I can compare the signal on different channels. For production I prepared the BOM, component positions, designators and an IPC netlist and ordered the board from JLCPCB."
     ],
     features: [
       "Receives an analog 5.8 GHz FPV signal with the RX5808 and works with FPV channels from different bands.",
       "Reads RSSI and shows the signal level in real time.",
       "Four-layer PCB with separate RF, MCU, USB/UART and power-management zones.",
-      "BQ25703A charge controller (I2C), USB-C, CP2102N USB-UART and an SMA antenna connector.",
-      "C/C++ firmware for channel selection (SPI), ADC-based RSSI reading and serial logging."
+      "BQ25703A charge controller (I2C), HY2120 battery protection, current shunts, USB-C, CP2102N USB-UART and an SMA antenna connector.",
+      "C/C++ firmware for channel selection (SPI), ADC-based RSSI reading and serial logging.",
+      "Production package: BOM, positions, designators and IPC netlist."
     ],
     role: "I designed the schematic and the PCB layout, prepared BOM and production files, ordered the board and wrote the firmware and the desktop analyzer.",
     result: "The desktop analyzer detects a stable signal on Band F, channel 7 (5860 MHz).",
@@ -295,15 +332,18 @@ const PROJECTS = [
     category: "hardware",
     short: "A servo-mounted ultrasonic sensor scans a sector and sends distance and angle to a browser over WiFi and WebSocket.",
     about: [
-      "An embedded radar prototype on ESP32 with an HC-SR04 ultrasonic sensor and a servo motor. The device scans the space, measures the distance to objects and sends the data to a browser over WebSocket.",
-      "The web interface shows the radar picture, detection zones, scan history and a heatmap in real time. No desktop program is needed."
+      "An embedded radar prototype on ESP32 with an HC-SR04 ultrasonic sensor and an SG90/MG90S servo motor. The servo turns the sensor from 15 to 165 degrees, the sensor measures the distance to objects, and the ESP32 sends the data to a browser over WebSocket.",
+      "The ESP32 works in two WiFi modes at the same time: It creates its own network that is always available and also connects to a home router. A web server on the ESP32 gives the page from the LittleFS file system, so no desktop program is needed. Several browsers can watch the radar at the same time.",
+      "To make the measurements stable, I measure the echo with an interrupt instead of pulseIn, take three measurements at each angle and use a median filter to remove false hits. The scan loop does not block: The servo makes a step, waits a short time to stop shaking, and only then the sensor measures.",
+      "The web interface draws the radar on a canvas with animation and works on phones too. Objects closer than 15 cm are shown in red, closer than 35 cm in orange, and others in green. The page also compares two sweeps to see moving objects and builds a heatmap of all detections."
     ],
     features: [
-      "Scans a sector with a servo and measures distance with HC-SR04.",
-      "Works over WiFi in AP or STA mode.",
-      "Interrupt-based distance measurement, median filtering and a non-blocking scan loop.",
-      "Web interface served from LittleFS: radar canvas, warnings for close objects, scan history and heatmap.",
-      "3D-modeled enclosure."
+      "Scans a 150 degree sector with a servo and measures distance with HC-SR04.",
+      "WiFi in AP and STA modes at the same time.",
+      "Interrupt-based measurement, median filtering and a non-blocking scan loop.",
+      "Three detection zones with different colors and warnings.",
+      "Motion tracking between sweeps and a heatmap of detections.",
+      "Web interface from LittleFS for several browsers at once; 3D-modeled enclosure."
     ],
     tech: ["espressif", "platformio", "arduino", "cplusplus", "javascript", "html5", "websocket", "LittleFS", "HC-SR04"],
     links: {
@@ -383,7 +423,8 @@ const PROJECTS = [
     short: "A Tetris console on Arduino UNO with several LED matrix modules, a joystick, sound and a custom enclosure.",
     about: [
       "A physical Tetris console on Arduino UNO and LED matrix modules. The C++ code has separate modules for the game board, blocks, renderer, display, input and sound.",
-      "The player uses a joystick. I modeled a separate enclosure for the electronics, the display, the buzzer and the controls."
+      "The player moves the blocks with a joystick, the game shows a game over state at the end, and a buzzer plays sounds.",
+      "I modeled a separate enclosure for the electronics, the display, the buzzer and the controls."
     ],
     tech: ["arduino", "cplusplus", "platformio", "LedControl", "Joystick", "3D enclosure"],
     links: {

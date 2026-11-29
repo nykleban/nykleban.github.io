@@ -20,9 +20,9 @@ const THEME_ANIMATION_MS = 700;
 const THEME_ANIMATION_EASING = "cubic-bezier(.65, 0, .35, 1)";
 
 const THEMES = [
-  { id: "light", label: "Light" },
-  { id: "black", label: "Black" },
-  { id: "emerald", label: "Emerald night" }
+  { id: "light", label: T("theme.light") },
+  { id: "black", label: T("theme.black") },
+  { id: "emerald", label: T("theme.emerald") }
 ];
 function currentTheme() {
   const t = document.documentElement.dataset.theme;
@@ -33,7 +33,7 @@ function applyTheme(id) {
   else document.documentElement.dataset.theme = id;
   try { localStorage.setItem("theme", id); } catch (e) {}
   const label = THEMES.find(t => t.id === id).label;
-  document.querySelectorAll(".ts").forEach(b => b.setAttribute("aria-label", `Theme: ${label}. Change theme`));
+  document.querySelectorAll(".ts").forEach(b => b.setAttribute("aria-label", `${T("theme")}: ${label}. ${T("theme.change")}`));
 }
 function nextTheme() {
   const i = THEMES.findIndex(t => t.id === currentTheme());
@@ -71,13 +71,26 @@ function setupThemeSwitches() {
 }
 function ext(url) { return `href="${esc(url)}" target="_blank" rel="noopener"`; }
 
+/* ---------- Language switch (EN / UA), same style as the theme button ---------- */
+function langSwitch(extra = "") {
+  return `<button class="ls ts-round ${extra}" type="button" aria-label="${T("lang.switch")}" title="${T("lang.switch")}"><span class="ls-text">${T("lang.label")}</span></button>`;
+}
+function setupLangSwitches() {
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".ls")) return;
+    e.stopPropagation();
+    try { localStorage.setItem("lang", LANG === "uk" ? "en" : "uk"); } catch (err) {}
+    location.reload();
+  });
+}
+
 /* ---------- Side panel and footer ---------- */
 function contactButtons(cls = "") {
   const b = [
-    `<a class="btn primary ${cls}" href="${ROOT}${PROFILE.cv}" download>${icon("download")} Download CV</a>`,
+    `<a class="btn primary ${cls}" href="${ROOT}${PROFILE.cv}" download>${icon("download")} ${T("btn.cv")}</a>`,
     `<a class="btn ${cls}" ${ext(PROFILE.github)}>${icon("github")} GitHub</a>`,
     `<a class="btn ${cls}" ${ext(PROFILE.linkedin)}>${icon("linkedin")} LinkedIn</a>`,
-    `<a class="btn ${cls}" href="mailto:${PROFILE.email}">${icon("mail")} Email</a>`,
+    `<a class="btn ${cls}" href="mailto:${PROFILE.email}">${icon("mail")} ${T("btn.email")}</a>`,
   ];
   if (PROFILE.instagram) b.push(`<a class="btn ${cls}" ${ext(PROFILE.instagram)}>${icon("instagram")} Instagram</a>`);
   return b.join("");
@@ -85,18 +98,17 @@ function contactButtons(cls = "") {
 
 function renderSidebar(page) {
   const home = page === "home" ? "" : ROOT + "index.html";
-  const nav = [
-    ["about", "About"], ["projects", "Projects"], ["education", "Education"],
-    ["certificates", "Certificates and events"], ["skills", "Skills"], ["beyond", "Beyond code"], ["contact", "Contact"]
-  ].map(([id, label]) => `<a href="${home}#${id}" data-sec="${id}">${label}</a>`).join("");
+  const nav = ["about", "projects", "education", "certificates", "skills", "beyond", "contact"]
+    .map(id => `<a href="${home}#${id}" data-sec="${id}">${T("nav." + id)}</a>`).join("");
 
   const sb = document.getElementById("sidebar");
   sb.innerHTML = `
     <div class="side-inner">
       <div class="side-top">
         <a class="side-name" href="${ROOT}index.html">${esc(PROFILE.name)}</a>
+        ${langSwitch("top-lang")}
         ${themeSwitch("top-theme")}
-        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side-drop">
+        <button class="menu-btn" type="button" aria-label="${T("menu.open")}" aria-expanded="false" aria-controls="side-drop">
           <span class="ic-open">${icon("dots")}</span><span class="ic-close">${icon("x")}</span>
         </button>
       </div>
@@ -113,9 +125,10 @@ function renderSidebar(page) {
         <nav class="side-nav" aria-label="Sections">
           ${nav}
           <span class="sep"></span>
-          <a href="${ROOT}cv.html" class="${page === "cv" ? "active" : ""}">CV</a>
-          <a href="${ROOT}repositories.html" class="${page === "repos" ? "active" : ""}">Repositories</a>
+          <a href="${ROOT}cv.html" class="${page === "cv" ? "active" : ""}">${T("nav.cv")}</a>
+          <a href="${ROOT}repositories.html" class="${page === "repos" ? "active" : ""}">${T("nav.repos")}</a>
         </nav>
+        ${langSwitch("corner-lang")}
         ${themeSwitch("corner-theme")}
       </div>
     </div>`;
@@ -125,7 +138,7 @@ function renderSidebar(page) {
   const setOpen = open => {
     sb.classList.toggle("open", open);
     btn.setAttribute("aria-expanded", open);
-    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    btn.setAttribute("aria-label", open ? T("menu.close") : T("menu.open"));
   };
   // numbers for the "step by step" menu animation
   [sb.querySelector(".side-meta"), ...sb.querySelectorAll(".side-nav a")].forEach((el, i) => el.style.setProperty("--i", i));
@@ -140,8 +153,8 @@ function renderFooter() {
   document.getElementById("footer").innerHTML = `
     <div class="footer" id="contact">
       <div>
-        <h2>Contact</h2>
-        <p>Write to me at <a href="mailto:${PROFILE.email}">${esc(PROFILE.email)}</a> or on Telegram <a ${ext(PROFILE.telegram)}>${esc(PROFILE.telegramHandle)}</a>.</p>
+        <h2>${T("footer.title")}</h2>
+        <p>${T("footer.text1")} <a href="mailto:${PROFILE.email}">${esc(PROFILE.email)}</a> ${T("footer.text2")} <a ${ext(PROFILE.telegram)}>${esc(PROFILE.telegramHandle)}</a>.</p>
       </div>
       <div class="footer-icons">
         <a class="icon-link" href="mailto:${PROFILE.email}" aria-label="Email">${icon("mail")}</a>
@@ -151,20 +164,20 @@ function renderFooter() {
         ${PROFILE.instagram ? `<a class="icon-link" ${ext(PROFILE.instagram)} aria-label="Instagram">${icon("instagram")}</a>` : ""}
       </div>
     </div>
-    <p class="copyright">&copy; ${year} ${esc(PROFILE.name)}. Template idea: Unemployables Portfolio Template (CC0). Icons: Devicon, Simple Icons, Octicons.</p>`;
+    <p class="copyright">&copy; ${year} ${esc(PROFILE.name)}. ${T("footer.copy")}</p>`;
 }
 
 /* ---------- Small building blocks ---------- */
 function chip(t) {
   if (SKILLS[t]) return `<span class="chip">${skillImg(t)}${esc(SKILLS[t])}</span>`;
-  return `<span class="chip">${esc(t)}</span>`;
+  return `<span class="chip">${esc(LANG === "uk" && TECH_UK[t] ? TECH_UK[t] : t)}</span>`;
 }
 function chips(list) { return `<div class="chips">${list.map(chip).join("")}</div>`; }
 
 function linkButtons(l, cls) {
   const b = [];
   if (l.github) b.push(`<a class="btn ${cls}" ${ext(l.github)}>${icon("github")} GitHub</a>`);
-  if (l.live) b.push(`<a class="btn ${cls}" ${ext(l.live)}>${icon("link-external")} Live</a>`);
+  if (l.live) b.push(`<a class="btn ${cls}" ${ext(l.live)}>${icon("link-external")} ${T("btn.live")}</a>`);
   (l.videos || []).forEach(v => b.push(`<a class="btn ${cls}" ${ext(v.url)}>${icon("play")} ${esc(v.label)}</a>`));
   if (l.drive) b.push(`<a class="btn ${cls}" ${ext(l.drive)}>${icon("drive")} Drive</a>`);
   (l.extra || []).forEach(v => b.push(`<a class="btn ${cls}" ${ext(v.url)}>${icon("link-external")} ${esc(v.label)}</a>`));
@@ -186,7 +199,7 @@ function projectCard(p) {
         <div class="card-head">
           <span class="repo-ic">${icon("repo")}</span>
           <div>
-            <h3 class="card-title"><a href="${url}">${esc(p.title)}</a>${p.team ? `<span class="badge">Team project</span>` : ""}</h3>
+            <h3 class="card-title"><a href="${url}">${esc(p.title)}</a>${p.team ? `<span class="badge">${T("badge.team")}</span>` : ""}</h3>
             ${p.subtitle ? `<p class="card-sub">${esc(p.subtitle)}</p>` : ""}
           </div>
         </div>
@@ -194,7 +207,7 @@ function projectCard(p) {
         ${chips(p.tech.slice(0, 6))}
         <div class="card-actions">
           ${linkButtons(p.links, "small")}
-          <a class="btn small" href="${url}">Details ${icon("arrow-right")}</a>
+          <a class="btn small" href="${url}">${T("btn.details")} ${icon("arrow-right")}</a>
         </div>
       </div>
     </article>`;
@@ -251,7 +264,7 @@ function renderHome() {
       ${ABOUT.map((t, i) => `<p class="${i === 0 ? "hero-lead" : "hero-p"}">${esc(t)}</p>`).join("")}
       <ul class="hero-points">${HIGHLIGHTS.map(h => `<li>${esc(h.replace("{count}", PROJECTS.length))}</li>`).join("")}</ul>
       <div class="hero-links">${contactButtons()}</div>
-      <a class="btn" href="#projects">Check out my projects ${icon("arrow-right")}</a>
+      <a class="btn" href="#projects">${T("btn.projects")} ${icon("arrow-right")}</a>
     </div>`;
 
   // Projects + filter
@@ -285,7 +298,7 @@ function renderHome() {
   // Certificates and events
   const certCard = c => `
     <div class="cert">
-      <button class="cert-thumb" data-full="${ROOT}${c.img}" data-caption="${esc(c.title)}" aria-label="Open image: ${esc(c.title)}">
+      <button class="cert-thumb" data-full="${ROOT}${c.img}" data-caption="${esc(c.title)}" aria-label="${T("img.open")}: ${esc(c.title)}">
         <img src="${ROOT}${c.img}" alt="" loading="lazy">
       </button>
       <div class="cert-body">
@@ -293,8 +306,8 @@ function renderHome() {
         <p class="cert-meta">${esc(c.org)} · ${esc(c.date)}</p>
         ${c.note ? `<p class="cert-note">${esc(c.note)}</p>` : ""}
         ${(c.url || c.project) ? `<div class="cert-links">
-          ${c.project ? `<a href="${projectUrl(c.project)}">Project ${icon("arrow-right")}</a>` : ""}
-          ${c.url ? `<a ${ext(c.url)}>Link ${icon("link-external")}</a>` : ""}
+          ${c.project ? `<a href="${projectUrl(c.project)}">${T("cert.project")} ${icon("arrow-right")}</a>` : ""}
+          ${c.url ? `<a ${ext(c.url)}>${T("cert.link")} ${icon("link-external")}</a>` : ""}
         </div>` : ""}
       </div>
     </div>`;
@@ -308,9 +321,9 @@ function renderHome() {
     <div class="skill-group">
       <h3>${esc(g.label)}</h3>
       <div class="skill-icons">${g.icons.map(i => `<div class="skill">${skillImg(i)}${esc(SKILLS[i])}</div>`).join("")}</div>
-      ${g.more.length ? `<p class="skill-more"><b>Also:</b> ${g.more.map(esc).join(", ")}</p>` : ""}
+      ${g.more.length ? `<p class="skill-more"><b>${T("skills.also")}</b> ${g.more.map(esc).join(", ")}</p>` : ""}
     </div>`).join("");
-  document.getElementById("langs").innerHTML = `<span><b>Languages:</b></span>` +
+  document.getElementById("langs").innerHTML = `<span><b>${T("skills.langs")}</b></span>` +
     LANGUAGES.map(l => `<span><b>${esc(l.name)}</b> - ${esc(l.level)}</span>`).join("");
 
   // Beyond code
@@ -347,7 +360,7 @@ function renderProject() {
   const i = PROJECTS.findIndex(p => p.id === id);
   const el = document.getElementById("project");
   if (i < 0) {
-    el.innerHTML = `<p>Project not found. <a href="index.html#projects">Back to all projects</a></p>`;
+    el.innerHTML = `<p>${T("p.notfound")} <a href="index.html#projects">${T("p.back")}</a></p>`;
     return;
   }
   const p = PROJECTS[i];
@@ -361,19 +374,19 @@ function renderProject() {
   el.innerHTML = `
     <a class="back" href="index.html#projects/${p.category}">${icon("arrow-left")} ${esc(cat.label)}</a>
     <div class="p-head">
-      <h1 class="p-title">${esc(p.title)}${p.team ? ` <span class="badge">Team project</span>` : ""}</h1>
+      <h1 class="p-title">${esc(p.title)}${p.team ? ` <span class="badge">${T("badge.team")}</span>` : ""}</h1>
       <p class="p-sub">${esc([p.subtitle, p.date].filter(Boolean).join(" · "))}</p>
       <div class="p-actions">${linkButtons(p.links, "")}</div>
     </div>
-    ${cover ? `<div class="p-cover"><button data-full="${cover.src}" data-caption="${esc(cover.caption)}" aria-label="Open image"><img src="${cover.src}" alt="${esc(cover.caption)}"></button></div>` : ""}
+    ${cover ? `<div class="p-cover"><button data-full="${cover.src}" data-caption="${esc(cover.caption)}" aria-label="${T("img.open")}"><img src="${cover.src}" alt="${esc(cover.caption)}"></button></div>` : ""}
     <div class="p-blocks">
       <div class="p-text">${p.about.map(t => `<p>${esc(t)}</p>`).join("")}</div>
-      ${block("What it does", p.features ? `<ul>${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : "")}
-      ${block("My role", p.role ? `<p>${esc(p.role)}</p>` : "")}
-      ${block("Result", p.result ? `<p>${esc(p.result)}</p>` : "")}
-      <div class="p-block"><h2>Technologies</h2>${chips(p.tech)}</div>
-      ${p.images.length > 1 ? `<div class="p-block"><h2>Gallery</h2><div class="gallery">${p.images.map(im => `
-        <figure><button data-full="${im.src}" data-caption="${esc(im.caption)}" aria-label="Open image: ${esc(im.caption)}"><img src="${im.src}" alt="${esc(im.caption)}" loading="lazy"></button>
+      ${block(T("p.does"), p.features ? `<ul>${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : "")}
+      ${block(T("p.role"), p.role ? `<p>${esc(p.role)}</p>` : "")}
+      ${block(T("p.result"), p.result ? `<p>${esc(p.result)}</p>` : "")}
+      <div class="p-block"><h2>${T("p.tech")}</h2>${chips(p.tech)}</div>
+      ${p.images.length > 1 ? `<div class="p-block"><h2>${T("p.gallery")}</h2><div class="gallery">${p.images.map(im => `
+        <figure><button data-full="${im.src}" data-caption="${esc(im.caption)}" aria-label="${T("img.open")}: ${esc(im.caption)}"><img src="${im.src}" alt="${esc(im.caption)}" loading="lazy"></button>
         <figcaption>${esc(im.caption)}</figcaption></figure>`).join("")}</div></div>` : ""}
     </div>
     <div class="p-nav">
@@ -402,9 +415,9 @@ function repoCard(full, desc, info, project) {
   if (info) {
     meta.push(`<span>${icon("star")} ${info.stargazers_count}</span>`);
     meta.push(`<span>${icon("repo-forked")} ${info.forks_count}</span>`);
-    meta.push(`<span>Updated ${new Date(info.pushed_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</span>`);
+    meta.push(`<span>${T("repos.updated")} ${new Date(info.pushed_at).toLocaleDateString(T("date.locale"), { month: "short", year: "numeric" })}</span>`);
   }
-  if (project) meta.push(`<a href="${projectUrl(project)}">Project page ${icon("arrow-right")}</a>`);
+  if (project) meta.push(`<a href="${projectUrl(project)}">${T("repos.page")} ${icon("arrow-right")}</a>`);
   return `
     <div class="repo">
       <div class="repo-name">${icon("repo")}<a ${ext("https://github.com/" + full)}>${owner !== PROFILE.githubUser ? `<span class="repo-owner">${esc(owner)}/</span>` : ""}${esc(name)}</a></div>
@@ -434,7 +447,7 @@ async function renderRepos() {
     const own = repos.filter(r => !r.fork);
     const featuredSet = new Set(FEATURED_REPOS.map(r => r.repo.toLowerCase()));
     const rest = own.filter(r => !featuredSet.has(r.full_name.toLowerCase()));
-    more.innerHTML = rest.map(r => repoCard(r.full_name, r.description, r, null)).join("") || `<p class="muted">No other public repositories.</p>`;
+    more.innerHTML = rest.map(r => repoCard(r.full_name, r.description, r, null)).join("") || `<p class="muted">${T("repos.none")}</p>`;
 
     const langs = {};
     own.forEach(r => { if (r.language) langs[r.language] = (langs[r.language] || 0) + 1; });
@@ -444,17 +457,17 @@ async function renderRepos() {
 
     document.getElementById("gh-stats").innerHTML = `
       <div class="stats">
-        <div class="stat"><b>${u.public_repos}</b><span>Public repositories</span></div>
-        <div class="stat"><b>${sorted.length}</b><span>Main languages</span></div>
-        <div class="stat"><b>${FEATURED_REPOS.length}</b><span>Project repositories</span></div>
-        <div class="stat"><b>${since}</b><span>On GitHub since</span></div>
+        <div class="stat"><b>${u.public_repos}</b><span>${T("repos.public")}</span></div>
+        <div class="stat"><b>${sorted.length}</b><span>${T("repos.langs")}</span></div>
+        <div class="stat"><b>${FEATURED_REPOS.length}</b><span>${T("repos.projects")}</span></div>
+        <div class="stat"><b>${since}</b><span>${T("repos.since")}</span></div>
       </div>
       <div class="lang-bar">${sorted.map(([l, n]) => `<span title="${esc(l)}" style="width:${(n / total) * 100}%;background:${LANG_COLORS[l] || "#8b9692"}"></span>`).join("")}</div>
       <div class="lang-list">${sorted.map(([l, n]) => `<span><i class="dot" style="background:${LANG_COLORS[l] || "#8b9692"}"></i>${esc(l)} ${Math.round((n / total) * 100)}%</span>`).join("")}</div>
-      <p class="note">Main language of each public repository, live data from GitHub.</p>`;
+      <p class="note">${T("repos.note")}</p>`;
   } catch (e) {
-    document.getElementById("gh-stats").innerHTML = `<p class="muted">GitHub data could not be loaded right now. <a ${ext(PROFILE.github)}>Open my GitHub profile</a>.</p>`;
-    more.innerHTML = `<p class="muted"><a ${ext(PROFILE.github + "?tab=repositories")}>See all repositories on GitHub</a>.</p>`;
+    document.getElementById("gh-stats").innerHTML = `<p class="muted">${T("repos.error")} <a ${ext(PROFILE.github)}>${T("repos.open")}</a>.</p>`;
+    more.innerHTML = `<p class="muted"><a ${ext(PROFILE.github + "?tab=repositories")}>${T("repos.all")}</a>.</p>`;
   }
 }
 
@@ -466,9 +479,9 @@ function renderCV() {
       <p class="cv-contacts">${esc(CV.location)} · <a href="mailto:${PROFILE.email}">${esc(PROFILE.email)}</a> ·
         <a ${ext(PROFILE.github)}>github.com/${esc(PROFILE.githubUser)}</a> ·
         <a ${ext(PROFILE.linkedin)}>LinkedIn</a></p>
-      <p class="cv-interests"><b>Research interests:</b> ${esc(CV.interests)}</p>
+      <p class="cv-interests"><b>${T("cv.interests")}</b> ${esc(CV.interests)}</p>
     </div>
-    <a class="btn primary" href="${PROFILE.cv}" download>${icon("download")} Download PDF</a>`;
+    <a class="btn primary" href="${PROFILE.cv}" download>${icon("download")} ${T("btn.pdf")}</a>`;
   document.getElementById("cv-body").innerHTML = CV.sections.map(sec => `
     <section class="cv-section">
       <h2>${esc(sec.title)}</h2>
@@ -476,9 +489,9 @@ function renderCV() {
         <div class="cv-item">
           <div class="cv-date">${it.date ? `<span>${esc(it.date)}</span>` : ""}</div>
           <div class="cv-main">
-            ${it.title ? `<h3>${esc(it.title)}${it.project ? ` <a class="cv-proj" href="${projectUrl(it.project)}">Project ${icon("arrow-right")}</a>` : ""}</h3>` : ""}
+            ${it.title ? `<h3>${esc(it.title)}${it.project ? ` <a class="cv-proj" href="${projectUrl(it.project)}">${T("cv.project")} ${icon("arrow-right")}</a>` : ""}</h3>` : ""}
             ${it.sub ? `<p class="cv-sub">${esc(it.sub)}</p>` : ""}
-            ${it.points.length ? `<ul>${it.points.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+            ${it.points && it.points.length ? `<ul>${it.points.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
           </div>
         </div>`).join("")}
     </section>`).join("");
@@ -489,21 +502,26 @@ function render404() {
   document.getElementById("nf").innerHTML = `
     <div class="nf-face">${FACE_SVG}</div>
     <p class="nf-code">404</p>
-    <h1 class="nf-title">Page not found</h1>
-    <p class="nf-text">This page does not exist or it was moved.</p>
+    <h1 class="nf-title">${T("nf.title")}</h1>
+    <p class="nf-text">${T("nf.text")}</p>
     <div class="nf-actions">
-      <a class="btn primary" href="${ROOT}index.html">${icon("arrow-left")} Back to home</a>
-      <a class="btn" href="${ROOT}index.html#projects">See my projects</a>
+      <a class="btn primary" href="${ROOT}index.html">${icon("arrow-left")} ${T("nf.home")}</a>
+      <a class="btn" href="${ROOT}index.html#projects">${T("nf.projects")}</a>
     </div>`;
 }
 
 /* ---------- Start ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   const page = document.body.dataset.page;
+  localizeData();
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
+  const titles = { home: "title.home", cv: "title.cv", repos: "title.repos", "404": "title.404" };
+  if (titles[page]) document.title = T(titles[page]);
   renderSidebar(page);
   renderFooter();
   setupViewer();
   setupThemeSwitches();
+  setupLangSwitches();
   if (page === "home") renderHome();
   if (page === "project") renderProject();
   if (page === "repos") renderRepos();

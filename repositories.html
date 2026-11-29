@@ -11,6 +11,7 @@
   <script>try { var t = localStorage.getItem("theme"); if (t && t !== "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <script defer src="js/icons.js"></script>
   <script defer src="js/data.js"></script>
+  <script defer src="js/i18n.js"></script>
   <script defer src="js/main.js"></script>
 </head>
 <body data-page="repos">
@@ -18,17 +19,17 @@
   <div class="main">
     <main class="content" style="gap:56px">
       <section>
-        <h1 class="section-title" style="font-size:32px">Repositories</h1>
-        <p class="muted" style="margin:-8px 0 24px">My public code on GitHub. Numbers update automatically.</p>
-        <div id="gh-stats"><p class="muted">Loading GitHub data...</p></div>
+        <h1 class="section-title" style="font-size:32px" data-i18n="repos.title">Repositories</h1>
+        <p class="muted" style="margin:-8px 0 24px" data-i18n="repos.lead">My public code on GitHub. Numbers update automatically.</p>
+        <div id="gh-stats"><p class="muted" data-i18n="repos.loadingStats">Loading GitHub data...</p></div>
       </section>
       <section>
-        <h2 class="section-title">Main project repositories</h2>
+        <h2 class="section-title" data-i18n="repos.main">Main project repositories</h2>
         <div class="repo-grid" id="featured-repos"></div>
       </section>
       <section>
-        <h2 class="section-title">Other public repositories</h2>
-        <div class="repo-grid" id="more-repos"><p class="muted">Loading...</p></div>
+        <h2 class="section-title" data-i18n="repos.other">Other public repositories</h2>
+        <div class="repo-grid" id="more-repos"><p class="muted" data-i18n="repos.loading">Loading...</p></div>
       </section>
     </main>
     <footer id="footer"></footer>

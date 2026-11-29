@@ -11,6 +11,7 @@
   <script>try { var t = localStorage.getItem("theme"); if (t && t !== "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <script defer src="js/icons.js"></script>
   <script defer src="js/data.js"></script>
+  <script defer src="js/i18n.js"></script>
   <script defer src="js/main.js"></script>
 </head>
 <body data-page="home">
@@ -24,31 +25,31 @@
       </section>
 
       <section id="projects">
-        <h2 class="section-title">Projects</h2>
+        <h2 class="section-title" data-i18n="sec.projects">Projects</h2>
         <div class="filters" id="filters" role="group" aria-label="Filter projects by category"></div>
         <div class="grid" id="project-grid"></div>
       </section>
 
       <section id="education">
-        <h2 class="section-title">Education</h2>
+        <h2 class="section-title" data-i18n="sec.education">Education</h2>
         <div class="edu" id="edu"></div>
       </section>
 
       <section id="certificates">
-        <h2 class="section-title">Certificates and events</h2>
-        <h3 class="sub-title" style="margin-top:0">Events and programs</h3>
+        <h2 class="section-title" data-i18n="sec.certificates">Certificates and events</h2>
+        <h3 class="sub-title" style="margin-top:0" data-i18n="sec.events">Events and programs</h3>
         <div class="cert-grid" id="events"></div>
         <div id="courses"></div>
       </section>
 
       <section id="skills">
-        <h2 class="section-title">Skills</h2>
+        <h2 class="section-title" data-i18n="sec.skills">Skills</h2>
         <div class="skill-groups" id="skill-groups"></div>
         <div class="langs" id="langs"></div>
       </section>
 
       <section id="beyond">
-        <h2 class="section-title">Beyond code</h2>
+        <h2 class="section-title" data-i18n="sec.beyond">Beyond code</h2>
         <div class="beyond" id="beyond-list"></div>
       </section>
 

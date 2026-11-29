@@ -45,7 +45,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 img { max-width: 100%; display: block; }
-a { color: var(--accent); text-underline-offset: 3px; }
+a, a:visited { color: var(--accent); text-underline-offset: 3px; }
 a:hover { color: var(--accent-dark); }
 svg { width: 1em; height: 1em; flex: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
@@ -188,6 +188,9 @@ section { scroll-margin-top: 24px; }
 .edu-ic { color: var(--accent); font-size: 22px; margin-top: 2px; }
 .edu-logo { width: 56px; height: 60px; object-fit: contain; flex: none; }
 .edu-item h3 { margin: 0; font-size: 16.5px; font-weight: 650; }
+.plain-link, .plain-link:visited { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.plain-link svg { font-size: 13px; color: var(--faint); }
+.plain-link:hover { color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; }
 .edu-item p { margin: 2px 0 0; font-size: 14.5px; color: var(--muted); }
 .edu-dates { margin-left: auto; font-size: 13.5px; color: var(--faint); white-space: nowrap; }
 
@@ -216,10 +219,10 @@ section { scroll-margin-top: 24px; }
 .skill-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
 .skill-group { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 18px; }
 .skill-group h3 { margin: 0 0 12px; font-size: 14.5px; font-weight: 650; }
-.skill-icons { display: flex; flex-wrap: wrap; gap: 8px; }
+.skill-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
 .skill {
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
-  width: 74px; padding: 9px 4px 7px; border: 1px solid var(--line); border-radius: 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  padding: 10px 4px 8px; min-width: 0; min-height: 82px; border: 1px solid var(--line); border-radius: 8px;
   font-size: 11.5px; font-weight: 500; color: #333; text-align: center; line-height: 1.2;
 }
 .skill img { width: 30px; height: 30px; object-fit: contain; }
@@ -370,7 +373,7 @@ dialog.viewer .close {
 @media (max-width: 480px) {
   .grid, .repo-grid { grid-template-columns: 1fr; }
   .cert-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .skill { width: 68px; }
+  .skill-icons { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

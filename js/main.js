@@ -169,7 +169,7 @@ function renderHome() {
   document.getElementById("edu").innerHTML = EDUCATION.map(e => `
     <div class="edu-item">
       ${e.logo ? `<img class="edu-logo" src="${e.logo}" alt="${esc(e.school)} logo">` : `<span class="edu-ic">${icon("mortar-board")}</span>`}
-      <div><h3>${esc(e.school)}</h3><p>${esc(e.degree)}</p><p>${esc(e.place)}</p></div>
+      <div><h3>${e.url ? `<a class="plain-link" ${ext(e.url)}>${esc(e.school)} ${icon("link-external")}</a>` : esc(e.school)}</h3><p>${esc(e.degree)}</p><p>${esc(e.place)}</p></div>
       <span class="edu-dates">${esc(e.dates)}</span>
     </div>`).join("");
 

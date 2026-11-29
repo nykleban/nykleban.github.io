@@ -34,8 +34,7 @@ const PROFILE = {
 };
 
 const ABOUT = [
-  "I am a third-year Computer Science student at the National University of Ostroh Academy in Ukraine (study program Robotics and Machine Learning). At the same time I study Software Development at IT Step Computer Academy.",
-  "I am most interested in computer vision and machine learning, especially learning with limited labeled data and ML for robotics and sensor signals. I also like to build real things: my own PCB, robots on Arduino and ESP32, backend services and web apps."
+  "I am a third-year Computer Science student at the National University of Ostroh Academy in Ukraine (study program Robotics and Machine Learning). At the same time I study Software Development at IT Step Computer Academy."
 ];
 
 const HIGHLIGHTS = [
@@ -124,7 +123,7 @@ const PROJECTS = [
       "SonarCloud quality checks.",
       "A prepared hybrid settlement schema and a blockchain module for future smart-contract auctions."
     ],
-    tech: ["csharp", "dotnetcore", "entityframeworkcore", "postgresql", "react", "docker", "jwt", "swagger", "SonarCloud"],
+    tech: ["csharp", "dotnetcore", "entityframeworkcore", "postgresql", "react", "docker", "jwt", "swagger", "sonarcloud"],
     links: { github: "https://github.com/Project-Organization-2026/Auction-react-aspnet" },
     images: []
   },
@@ -153,7 +152,7 @@ const PROJECTS = [
       "A monorepo with five learning backend projects on FastAPI: recipes and cuisines, e-books, film studios, actors and films, and a SmartLab Inventory API for lab components.",
       "Each project has models, DTOs, repository and service layers, Alembic migrations, seed scripts and HTTP test files for manual API checks."
     ],
-    tech: ["python", "fastapi", "sqlalchemy", "pydantic", "postgresql", "Alembic", "Uvicorn", "REST API"],
+    tech: ["python", "fastapi", "sqlalchemy", "pydantic", "postgresql", "Alembic", "Uvicorn", "restapi"],
     links: { github: "https://github.com/nykleban/PythonBackendAlembic" },
     images: []
   },
@@ -275,7 +274,7 @@ const PROJECTS = [
     ],
     role: "I designed the schematic and the PCB layout, prepared BOM and production files, ordered the board and wrote the firmware and the desktop analyzer.",
     result: "The desktop analyzer detects a stable signal on Band F, channel 7 (5860 MHz).",
-    tech: ["kicad", "cplusplus", "python", "qt", "ATmega328P", "SPI", "I2C", "UART", "pyqtgraph", "NumPy"],
+    tech: ["kicad", "cplusplus", "python", "qt", "atmega", "SPI", "I2C", "UART", "pyqtgraph", "NumPy"],
     links: { github: "https://github.com/nykleban/rx5808-video-receiver", drive: DRIVE.rx5808 },
     images: [
       { src: P + "front_3d_view.webp", caption: "3D render of the front side of the board." },
@@ -306,7 +305,7 @@ const PROJECTS = [
       "Web interface served from LittleFS: radar canvas, warnings for close objects, scan history and heatmap.",
       "3D-modeled enclosure."
     ],
-    tech: ["espressif", "platformio", "arduino", "cplusplus", "javascript", "html5", "WebSocket", "LittleFS", "HC-SR04"],
+    tech: ["espressif", "platformio", "arduino", "cplusplus", "javascript", "html5", "websocket", "LittleFS", "HC-SR04"],
     links: {
       github: "https://github.com/nykleban/ESP32-WEB-Radar-System",
       videos: [
@@ -365,7 +364,7 @@ const PROJECTS = [
       "Battery voltage monitoring.",
       "Collision protection with front and rear obstacle sensors."
     ],
-    tech: ["arduino", "cplusplus", "Bluetooth", "AFMotor", "Mecanum wheels"],
+    tech: ["arduino", "cplusplus", "bluetooth", "AFMotor", "Mecanum wheels"],
     links: {
       github: "https://github.com/nykleban/ArduinoLabs/tree/main/Lab3%20bluetooth%20robot",
       videos: [{ label: "Demo video", url: "https://drive.google.com/file/d/1wi5FzWtNmgTk0N2kg8aUQxD4-jRIf4uj/view" }],
@@ -469,6 +468,7 @@ const EDUCATION = [
   {
     school: "National University of Ostroh Academy",
     logo: "assets/img/logos/ostroh-academy.webp",
+    url: "https://www.oa.edu.ua/en/",   // you can replace it with the LinkedIn page of the university
     place: "Ostroh, Ukraine",
     degree: "B.Sc. in Computer Science, study program \"Robotics and Machine Learning\"",
     dates: "Sep 2024 - Jun 2028 (expected)"
@@ -476,6 +476,7 @@ const EDUCATION = [
   {
     school: "IT Step Computer Academy",
     logo: "assets/img/logos/it-step.webp",
+    url: "https://rivne.itstep.org/",   // you can replace it with the LinkedIn page of IT Step
     place: "Rivne, Ukraine",
     degree: "Professional Computer Education, Software Development",
     dates: "Dec 2024 - Dec 2026 (expected)"
@@ -525,16 +526,18 @@ const SKILLS = {
   axios: "Axios", bootstrap: "Bootstrap", html5: "HTML5", css3: "CSS3", jquery: "jQuery",
   postgresql: "PostgreSQL", sqlite: "SQLite", git: "Git", github: "GitHub", docker: "Docker",
   azure: "Azure", gunicorn: "Gunicorn",
-  arduino: "Arduino", espressif: "ESP32", platformio: "PlatformIO", kicad: "KiCad", qt: "PyQt5"
+  arduino: "Arduino", espressif: "ESP32", platformio: "PlatformIO", kicad: "KiCad", qt: "PyQt5",
+  sql: "SQL", restapi: "REST APIs", openapi: "OpenAPI", nosql: "NoSQL", sonarcloud: "SonarCloud",
+  atmega: "ATmega328P", wifi: "WiFi", websocket: "WebSocket", bluetooth: "Bluetooth"
 };
 
 const SKILL_GROUPS = [
-  { label: "Programming", icons: ["python", "c", "cplusplus", "csharp", "javascript"], more: ["SQL"] },
+  { label: "Programming", icons: ["python", "c", "cplusplus", "csharp", "javascript", "sql"], more: [] },
   { label: "Machine learning and vision", icons: ["pytorch", "opencv", "numpy", "jupyter", "nvidia"], more: ["Transfer learning", "Fine-tuning", "Pseudo-labeling", "Model evaluation (F1, ROC/PR, confusion matrix)"] },
-  { label: "Backend", icons: ["dotnetcore", "entityframeworkcore", "fastapi", "django", "sqlalchemy", "pydantic", "swagger", "jwt", "telegram"], more: ["REST APIs", "Alembic", "aiogram", "Swagger/OpenAPI"] },
+  { label: "Backend", icons: ["dotnetcore", "entityframeworkcore", "fastapi", "django", "sqlalchemy", "pydantic", "restapi", "swagger", "openapi", "jwt", "telegram"], more: ["Alembic", "aiogram"] },
   { label: "Frontend", icons: ["react", "redux", "vitejs", "materialui", "reactrouter", "bootstrap", "html5", "css3", "jquery"], more: [] },
-  { label: "Data and DevOps", icons: ["postgresql", "sqlite", "git", "github", "docker", "azure", "gunicorn"], more: ["NoSQL basics", "Azure App Service", "SonarCloud", "Docker Compose"] },
-  { label: "Embedded and hardware", icons: ["arduino", "espressif", "platformio", "kicad", "qt"], more: ["ATmega328P", "4-layer PCB", "SPI", "I2C", "UART", "ADC", "PWM", "Interrupts", "WiFi", "WebSocket", "Bluetooth"] }
+  { label: "Data and DevOps", icons: ["postgresql", "sqlite", "nosql", "git", "github", "docker", "azure", "gunicorn", "sonarcloud"], more: ["Docker Compose", "Azure App Service"] },
+  { label: "Embedded and hardware", icons: ["arduino", "espressif", "atmega", "platformio", "kicad", "qt", "wifi", "bluetooth", "websocket"], more: ["4-layer PCB", "SPI", "I2C", "UART", "ADC", "PWM", "Interrupts"] }
 ];
 
 const LANGUAGES = [

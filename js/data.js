@@ -833,3 +833,126 @@ const CV = {
     }
   ]
 };
+
+/* Europass CV page (cv.html?type=europass). Text is the same as in files/Nazar_Kleban_Europass_CV.pdf,
+   without date of birth, place of birth and gender. */
+const EUROPASS = {
+  pdf: "files/Nazar_Kleban_Europass_CV.pdf",
+  info: [
+    { label: "Nationality", value: "Ukrainian" },
+    { label: "Email address", value: "nykleban@gmail.com", url: "mailto:nykleban@gmail.com" },
+    { label: "Website", value: "https://nykleban.github.io/", url: "https://nykleban.github.io/" },
+    { label: "LinkedIn", value: "Nazar Kleban", url: "https://www.linkedin.com/in/nazar-kleban-834380367/" },
+    { label: "Instagram", value: "nykleban", url: "https://www.instagram.com/nykleban/" },
+    { label: "GitHub", value: "nykleban", url: "https://github.com/nykleban" },
+    { label: "Address", value: "Ostroh, Ukraine (Home)" }
+  ],
+  about: "I am third-year Computer Science student in Robotics and Machine Learning at the National University of Ostroh Academy, Ukraine. I build complete systems: PCB design, microcontroller firmware, software and machine learning models. Main interests: robotics, robot perception and embedded systems. Strong software developer: ASP.NET Core, FastAPI, React, Docker.",
+  sections: [
+    { title: "Education and training", items: [
+      { date: "01/09/2024 - CURRENT", place: "Ostroh, Ukraine", title: "Bachelor's degree in Computer Science", org: "National University of Ostroh Academy",
+        text: ["Study programme: Robotics and Machine Learning. Expected graduation: June 2028.",
+          "Main courses: Fundamentals of Robotics and Modern Electronics, Digital Electronics and Robotics, Robotics Based on ESP32/Arduino, Fundamentals of Mathematics for Machine Learning, Probability Theory and Mathematical Statistics, Discrete Mathematics, Fundamentals of Algorithms, Relational and Non-relational Databases, Web Development with Python (years 1-2; studies continue in year 3).",
+          "Level in EQF: EQF level 6"] },
+      { date: "01/12/2024 - CURRENT", place: "Rivne, Ukraine", title: "Professional computer education - Software development", org: "IT Step Computer Academy",
+        text: ["Two-year software development programme. Expected completion: December 2026.",
+          "Top marks (12/12) in all exams so far: C#/.NET, ASP.NET Core, EF Core / ADO.NET / Dapper, React, JavaScript, Python, C++, database theory, network and system programming, HTML/CSS."] }
+    ] },
+    { title: "Projects", items: [
+      { title: "Plant Disease Classification - ML WEEK 2026 winter school (team project)", sub: "Python, PyTorch, ResNet-18, CLIP, Jupyter, CUDA. January 2026.", project: "plant-disease", link: "https://github.com/anbgou/ml_week",
+        bullets: ["Task: Classify leaf photos as healthy or sick with few labeled images and many unlabeled images.",
+          "We fine-tuned an ImageNet-pretrained ResNet-18, used pseudo-labeling for the unlabeled images, image augmentation and class balancing, and tuned the decision threshold on the validation set.",
+          "Best team model: F1 0.96, ROC-AUC 0.99, accuracy 0.95. A CLIP zero-shot baseline reached accuracy 0.71.",
+          "Built a web demo: A user uploads a leaf photo and gets a prediction.",
+          "My role: ML and data analysis, the research part, the web demo backend and the final presentation."] },
+      { title: "RX5808 5.8 GHz Spectral Analyzer - personal project (6 months)", sub: "KiCad, C/C++, Python, PyQt5, pyqtgraph, pyserial, NumPy.", project: "rx5808", link: "https://github.com/nykleban/rx5808-video-receiver",
+        bullets: ["Designed the schematic and a four-layer PCB in KiCad with separate RF, MCU, USB/UART and power zones; prepared BOM and production files and ordered the board from JLCPCB.",
+          "Integrated the RX5808 receiver (SPI), ATmega328P, BQ25703A charge controller (I2C), USB-C, CP2102N USB-UART and an SMA antenna connector.",
+          "Wrote C/C++ firmware for channel selection, ADC-based RSSI reading and serial logging.",
+          "Built a Python desktop tool that plots signal strength (RSSI) in real time; it detects a stable signal on 5860 MHz."] },
+      { title: "ESP32 Web Radar System", sub: "ESP32, HC-SR04, servo, PlatformIO, ESPAsyncWebServer, WebSocket, LittleFS.", project: "esp32-radar",
+        bullets: ["Working prototype: An ultrasonic sensor on a servo scans a sector and sends distance and angle to the browser over WiFi and WebSocket.",
+          "Interrupt-based distance measurement, median filtering and a non-blocking scan loop.",
+          "Web interface: Radar view, proximity warnings, scan history and heatmap; 3D-modeled enclosure."] },
+      { title: "Mecanum-Wheel Robots: Autonomous IR Robot and Bluetooth Robot", sub: "Arduino UNO, L293D motor shield, 4 DC motors, mecanum wheels, IR sensors, Bluetooth.", project: "ir-robot",
+        bullets: ["Autonomous four-motor robot that reacts to IR obstacle sensors, with PWM speed control, smooth acceleration, braking and automatic evasive movement.",
+          "Next version: Bluetooth control, diagonal movement, lights, buzzer, battery voltage monitoring and front/rear collision protection."] },
+      { title: "IMU-Based Servo Stabilization Platform", sub: "Arduino, MPU6050 (DMP), I2C, servo motors.", project: "imu-stabilizer",
+        bullets: ["Three-axis stabilizer that uses MPU6050 orientation data (quaternion, yaw/pitch/roll) with signal smoothing.",
+          "Added I2C timeout protection to recover from bus hangs caused by servo noise."] },
+      { title: "Other Embedded Projects: ESP32 Web Thermostat and LED Matrix Tetris Console",
+        bullets: ["ESP32 Web Thermostat (ESP32, DHT11, relay): Web server with a JSON API, relay control by target temperature and access-point fallback when WiFi is not available.",
+          "LED Matrix Tetris Console (Arduino UNO, C++, PlatformIO): Modular code (board, renderer, display, input, sound), joystick control, several LED matrix modules and a 3D-modeled enclosure."] },
+      { title: "BestAuction - Full-Stack Online Auction Platform", sub: "React, ASP.NET Core (.NET 10), EF Core, PostgreSQL, Docker Compose, SonarCloud.", project: "bestauction", link: "https://github.com/Project-Organization-2026/Auction-react-aspnet",
+        bullets: ["Built both the ASP.NET Core backend and the React frontend, with an automated test project in the same repository.",
+          "Transactional bidding with minimum bid steps, balance reservation and automatic refunds.",
+          "JWT authentication with PBKDF2 password hashing; owner-only lot management; category and image administration.",
+          "Public catalog with pagination, search and filters; Swagger with JWT support, health endpoint, automatic migrations and SonarCloud quality checks."] },
+      { title: "SteamClone - Game Platform", sub: "C#, ASP.NET Core, EF Core, PostgreSQL, Swagger, React, Vite, Redux Toolkit, Material UI.", project: "steamclone", link: "https://github.com/nykleban/SteamClone",
+        bullets: ["REST API with a three-layer architecture (API / BLL / DAL), EF Core migrations, automatic seed data and Swagger documentation.",
+          "React + Vite frontend with Material UI, Redux Toolkit, React Router and Axios."] },
+      { title: "PythonBackendAlembic - FastAPI Services", sub: "Python, FastAPI, SQLAlchemy, Alembic, Pydantic, PostgreSQL, Uvicorn.", project: "fastapi-services", link: "https://github.com/nykleban/PythonBackendAlembic",
+        bullets: ["Monorepo of five FastAPI services: Recipes and cuisines, e-books, film studios, films and actors, and a SmartLab inventory API for lab components.",
+          "Models, DTOs, repository and service layers, Alembic migrations, seed scripts and HTTP test files."] },
+      { title: "Telegram Game Catalog Bot", sub: "Python, aiogram, FastAPI, SQLAlchemy, PostgreSQL, Telegram Bot API.", project: "telegram-bot",
+        bullets: ["Telegram bot on top of a FastAPI game catalog: Browse games, studios and platforms; CRUD with inline buttons.",
+          "Filters by genre, rating, studio, platform and availability, search, and statistics."] },
+      { title: "TravelUkraine - Tourism Web App", sub: "Python, Django, SQLite, Docker, Docker Compose, Gunicorn, WhiteNoise, Azure App Service.", project: "travelukraine", link: "https://travelukraineapp.azurewebsites.net/",
+        bullets: ["List, detail and search pages and a CRUD interface for tourist places (region, image, season, recommended stay).",
+          "Containerized with Docker, served with Gunicorn and deployed to Azure App Service."] },
+      { title: "Diasens - Product Website", sub: "HTML, CSS, JavaScript, Bootstrap, jQuery.", project: "diasens",
+        bullets: ["Built the full responsive frontend for a continuous glucose monitoring product: Navigation, product pages, order page, sensor installation guide and embedded videos.",
+          "The website was published on a real domain."] },
+      { title: "Smaller Frontend Projects: ReactExamCars and MemoryCardGame",
+        bullets: ["ReactExamCars (React, Redux Toolkit, React Router, Bootstrap): Car catalog with filters by maker, year, color, engine size and price; details pages, CRUD and localStorage.",
+          "MemoryCardGame (JavaScript, CSS animations): Browser memory game with a timer, published on GitHub Pages; received a $15 grant from Hack Club Summer of Making 2025."] }
+    ] },
+    { title: "Skills", skills: [
+      { label: "Programming languages", items: ["Python", "C/C++", "C#", "JavaScript", "SQL"] },
+      { label: "Machine learning and computer vision", items: ["PyTorch", "OpenCV", "NumPy", "Jupyter", "Transfer learning", "Pseudo-labeling", "Model evaluation (F1, ROC/PR)"] },
+      { label: "Embedded systems and hardware", items: ["ESP32", "ATmega328P", "Arduino", "PlatformIO", "KiCad (4-layer PCB design)", "SPI, I2C, UART, ADC, PWM", "PyQt5"] },
+      { label: "Software development", items: ["ASP.NET Core", "Entity Framework Core", "FastAPI", "Django", "REST APIs", "React", "Redux Toolkit", "HTML/CSS"] },
+      { label: "Databases and DevOps", items: ["PostgreSQL", "Git/GitHub", "Docker", "Azure App Service", "SonarCloud"] }
+    ] },
+    { title: "Certifications", items: [
+      { date: "08/2026", org: "DataCamp", title: "Deep Learning in Python", text: ["Online track (18 hours) about neural networks in Python: How to build, train and evaluate deep learning models, including models for images and text."] },
+      { date: "08/2026", org: "DataCamp", title: "Introduction to LLMs in Python", text: ["Short course (3 hours) about large language models: How they work and how to use pre-trained models in Python for text tasks."] },
+      { date: "08/2026", org: "DataCamp", title: "Git Fundamentals", text: ["Course (7 hours) about version control with Git: Commits, branches, merging and work with remote repositories."] },
+      { date: "07/2026", org: "OpenCV University", title: "OpenCV Bootcamp", text: ["Free course about computer vision with OpenCV in Python: Image processing, filtering, feature detection, object tracking and object detection. Final grade: 100%."] },
+      { date: "04/2026", org: "DataCamp", title: "SQL and NoSQL courses: Introduction to SQL, Intermediate SQL, Joining Data in SQL, Introduction to NoSQL", text: ["Four online courses (February - April 2026): Writing SQL queries, filtering and aggregating data, joining tables, and an introduction to NoSQL databases."] },
+      { date: "07/2025", org: "NGO \"Practice of Innovative Experience\"", title: "Python Backend and Digital Accessibility", text: ["Training about backend development in Python and about making web services accessible for people with disabilities. Supported by the US Embassy fund."] },
+      { date: "05/2025", org: "Google", title: "Machine Learning Crash Course: Linear Regression", text: ["Module of the Google Machine Learning Crash Course about linear regression: Loss functions, gradient descent and hyperparameters. Completion badge."] },
+      { date: "04/2025", org: "ITVDN", title: "JavaScript Starter", text: ["Online course about JavaScript basics: Variables, data types, conditions, loops, functions and arrays."] },
+      { date: "11/2024", org: "IT Step Computer Academy", title: "Artificial Intelligence Technologies in Software Development", text: ["Course (44 hours) about using artificial intelligence tools in software development."] }
+    ] },
+    { title: "Conferences and seminars", items: [
+      { date: "06/10/2026 - 08/10/2026", place: "Ternopil, Ukraine", title: "Reuse Science School 2026", text: ["Participant in the second stage. Organised by the NGO \"GMO\" and the Kyiv School of Economics (KSE)."] },
+      { date: "26/01/2026 - 30/01/2026", place: "Ostroh, Ukraine", title: "ML WEEK 2026 (winter machine learning school)", project: "plant-disease", text: ["Winter machine learning school in a team hackathon format at Ostroh Academy. Our team built a computer vision model that tells healthy and sick plant leaves apart (see Projects)."] },
+      { date: "01/04/2025 - 31/08/2025", place: "Ukraine", title: "Reuse Science School and Conference 2025 (EU4Youth)", project: "turtle-robot", text: ["Research team lead. Our team designed a concept of a biomimetic robot to monitor the European pond turtle, a rare Red Book species. The robot would use cameras, thermal imaging, GPS, LiDAR/IMU, temperature, humidity and water-quality sensors, and send data wirelessly. We presented the project poster at the Reuse Science Conference 2025."] },
+      { date: "04/04/2024", place: "Ostroh, Ukraine", title: "EU Camp \"Open EU: Education and Information\" (Erasmus+ Jean Monnet)", text: ["Educational event at the National University of Ostroh Academy about European education opportunities, information resources, rights and digital skills."] }
+    ] },
+    { title: "Language skills", languages: {
+      mother: "Ukrainian",
+      others: [
+        { name: "English", listening: "B2", reading: "B1", production: "B1", interaction: "B1", writing: "B1" },
+        { name: "Polish", listening: "A2", reading: "A2", production: "A1", interaction: "A1", writing: "A1" }
+      ],
+      note: "Levels: A1 and A2: Basic user; B1 and B2: Independent user; C1 and C2: Proficient user"
+    } },
+    { title: "Volunteering", items: [
+      { date: "01/05/2025 - 31/08/2025", place: "Ukraine", title: "Volunteer web developer", org: "Grant project \"Data Analytics Bootcamp for Developers\"", bullets: ["Built the project website"] },
+      { date: "01/01/2022 - CURRENT", place: "Netishyn, Ukraine", title: "Volunteer at youth volleyball tournaments", org: "Netishyn KDYuSSh USO (sports school)",
+        bullets: ["Helped my coach and other coaches to organise youth volleyball tournaments and competitions",
+          "Helped the coach at training sessions and showed girls (aged 14-19) how to improve their attack technique"] }
+    ] },
+    { title: "Honours and awards", items: [
+      { title: "40+ volleyball medals, cups and best player awards", text: ["More than 40 medals, several cups for 1st and 2nd places and several best player awards at volleyball tournaments in different regions of Ukraine."] },
+      { title: "Team captain, Ukraine's Second League (volleyball) - Netishyn KDYuSSh USO", text: ["Season 2025-26. Team captain from the start of the season; played in all 3 rounds."] },
+      { title: "Player, Ukraine's Second League (volleyball) - KhAES-NAEK", text: ["Season 2023-24."] },
+      { date: "2019", title: "5th place, youth beach-volleyball competition in Ukraine", text: ["Age category: players born in 2007."] }
+    ] },
+    { title: "Hobbies and interests", items: [
+      { title: "Sport and technology", text: ["Indoor and beach volleyball (since 2017; team captain in Ukraine's Second League, season 2025-26), building robots and electronics."] }
+    ] }
+  ]
+};

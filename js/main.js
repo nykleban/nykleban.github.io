@@ -482,7 +482,16 @@ async function renderRepos() {
 }
 
 /* ---------- CV page ---------- */
+function cvTabs(active) {
+  const tab = (id, href, label) =>
+    `<a class="cv-tab${active === id ? " active" : ""}" href="${href}"${active === id ? ' aria-current="page"' : ""}>${label}</a>`;
+  return `<nav class="cv-tabs" aria-label="CV type">${tab("cv", "cv.html", T("cv.tab.cv"))}${tab("europass", "cv.html?type=europass", T("cv.tab.europass"))}</nav>`;
+}
+
 function renderCV() {
+  const europass = new URLSearchParams(location.search).get("type") === "europass";
+  document.getElementById("cv-tabs").innerHTML = cvTabs(europass ? "europass" : "cv");
+  if (europass) return renderEuropass();
   document.getElementById("cv-head").innerHTML = `
     <div>
       <h1 class="cv-name">${esc(PROFILE.name)}</h1>
@@ -493,18 +502,54 @@ function renderCV() {
     </div>
     <a class="btn primary" href="${PROFILE.cv}" download>${icon("download")} ${T("btn.pdf")}</a>`;
   document.getElementById("cv-body").innerHTML = CV.sections.map(sec => `
-    <section class="cv-section">
-      <h2>${esc(sec.title)}</h2>
-      ${sec.items.map(it => `
-        <div class="cv-item">
-          <div class="cv-date">${it.date ? `<span>${esc(it.date)}</span>` : ""}</div>
-          <div class="cv-main">
-            ${it.title ? `<h3>${esc(it.title)}${it.project ? ` <a class="cv-proj" href="${projectUrl(it.project)}">${T("cv.project")} ${icon("arrow-right")}</a>` : ""}</h3>` : ""}
-            ${it.sub ? `<p class="cv-sub">${esc(it.sub)}</p>` : ""}
-            ${it.points && it.points.length ? `<ul>${it.points.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-          </div>
-        </div>`).join("")}
+    <section class="cv-section"><h2>${esc(sec.title)}</h2>
+      ${sec.items.map(it => `<div class="cv-item"><div class="cv-date">${it.date ? `<span>${esc(it.date)}</span>` : ""}</div>
+        <div class="cv-main">${it.title ? `<h3>${esc(it.title)}${it.project ? ` <a class="cv-proj" href="${projectUrl(it.project)}">${T("cv.project")} ${icon("arrow-right")}</a>` : ""}</h3>` : ""}
+        ${it.sub ? `<p class="cv-sub">${esc(it.sub)}</p>` : ""}
+        ${it.points && it.points.length ? `<ul>${it.points.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</div></div>`).join("")}
     </section>`).join("");
+}
+
+function renderEuropass() {
+  const E = EUROPASS;
+  document.title = T("title.europass");
+  document.getElementById("cv-head").innerHTML = `
+    <div>
+      <p class="ep-label">Europass CV</p>${LANG === "uk" ? `<p class="cv-sub" style="margin:0 0 6px">${T("cv.ep.note")}</p>` : ""}
+      <h1 class="cv-name">${esc(PROFILE.name)}</h1>
+      <dl class="ep-info">${E.info.map(i => `<div><dt>${esc(i.label)}:</dt><dd>${i.url
+        ? `<a ${i.url.startsWith("mailto:") ? `href="${i.url}"` : ext(i.url)}>${esc(i.value)}</a>` : esc(i.value)}</dd></div>`).join("")}</dl>
+    </div>
+    <a class="btn primary" href="${E.pdf}" download>${icon("download")} ${T("btn.pdf")}</a>`;
+  const item = it => `<div class="cv-item"><div class="cv-date">${it.date ? `<span>${esc(it.date)}</span>` : ""}${it.place ? `<small>${esc(it.place)}</small>` : ""}</div>
+    <div class="cv-main">
+      ${it.title ? `<h3>${it.link ? `<a ${ext(it.link)}>${esc(it.title)}</a>` : esc(it.title)}${it.project ? ` <a class="cv-proj" href="${projectUrl(it.project)}">${T("cv.project")} ${icon("arrow-right")}</a>` : ""}</h3>` : ""}
+      ${it.org ? `<p class="cv-sub">${esc(it.org)}</p>` : ""}
+      ${it.sub ? `<p class="cv-sub">${esc(it.sub)}</p>` : ""}
+      ${(it.text || []).map(t => `<p class="ep-text">${esc(t)}</p>`).join("")}
+      ${it.bullets && it.bullets.length ? `<ul>${it.bullets.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    </div></div>`;
+  const section = sec => {
+    let body = "";
+    if (sec.items) body = sec.items.map(item).join("");
+    else if (sec.skills) body = `<div class="ep-skills">${sec.skills.map(g => `<div class="ep-skill"><h3>${esc(g.label)}</h3>
+      <p>${g.items.map(esc).join(" | ")}</p></div>`).join("")}</div>`;
+    else if (sec.languages) {
+      const L = sec.languages;
+      body = `<p class="ep-text"><b>Mother tongue(s):</b> ${esc(L.mother)}</p>
+        <p class="ep-text"><b>Other language(s):</b></p>
+        <div class="ep-table-wrap"><table class="ep-table">
+          <thead><tr><th rowspan="2"></th><th colspan="2">Understanding</th><th colspan="2">Speaking</th><th>Writing</th></tr>
+            <tr><th>Listening</th><th>Reading</th><th>Spoken production</th><th>Spoken interaction</th><th></th></tr></thead>
+          <tbody>${L.others.map(l => `<tr><th>${esc(l.name)}</th><td>${l.listening}</td><td>${l.reading}</td><td>${l.production}</td><td>${l.interaction}</td><td>${l.writing}</td></tr>`).join("")}</tbody>
+        </table></div>
+        <p class="cv-sub">${esc(L.note)}</p>`;
+    }
+    return `<section class="cv-section"><h2>${esc(sec.title)}</h2>${body}</section>`;
+  };
+  document.getElementById("cv-body").innerHTML =
+    `<section class="cv-section"><h2>About me</h2><p class="ep-text ep-about">${esc(E.about)}</p></section>` +
+    E.sections.map(section).join("");
 }
 
 /* ---------- 404 page ---------- */

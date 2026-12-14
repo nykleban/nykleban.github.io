@@ -586,3 +586,7 @@ dialog.viewer .close {
 .cv-main h3 a.cv-proj, .cv-main h3 a.cv-proj:visited { color: var(--accent); }
 .cv-head > div { min-width: 0; }
 @media (max-width: 860px) { .ep-info { grid-template-columns: 1fr; } }
+
+/* card without a picture (e.g. an award) */
+.cert-icon { display: grid; place-items: center; cursor: default; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); color: var(--accent); }
+.cert-icon svg { width: 46%; height: 46%; max-width: 72px; max-height: 72px; }

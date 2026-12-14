@@ -308,9 +308,9 @@ function renderHome() {
   // Certificates and events
   const certCard = c => `
     <div class="cert">
-      <button class="cert-thumb" data-full="${ROOT}${c.img}" data-caption="${esc(c.title)}" aria-label="${T("img.open")}: ${esc(c.title)}">
+      ${c.img ? `<button class="cert-thumb" data-full="${ROOT}${c.img}" data-caption="${esc(c.title)}" aria-label="${T("img.open")}: ${esc(c.title)}">
         <img src="${ROOT}${c.img}" alt="" loading="lazy">
-      </button>
+      </button>` : `<div class="cert-thumb cert-icon" aria-hidden="true">${icon(c.icon || "trophy")}</div>`}
       <div class="cert-body">
         <p class="cert-title">${esc(c.title)}</p>
         <p class="cert-meta">${esc(c.org)} · ${esc(c.date)}</p>

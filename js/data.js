@@ -38,6 +38,7 @@ const ABOUT = [
 ];
 
 const HIGHLIGHTS = [
+  "Winner of Ideas Shield, a DeepTech hackathon in Lviv (Dec 2026)",
   "{count} projects in ML, software, web and embedded systems",
   "Team project at ML WEEK 2026 (computer vision)",
   "Research team lead at Reuse Science School 2025"
@@ -527,8 +528,9 @@ const EDUCATION = [
 const C = "assets/img/certificates/";
 
 const EVENTS = [
+  { title: "Ideas Shield - Winner", org: "Ideas Center of the Ukrainian Catholic University", date: "Dec 2026", note: "Three-day DeepTech hackathon in Lviv with Sine Engineering and SkyFall. Participants aged 18-24 worked on real tasks from defense-tech companies.", icon: "trophy" },
   { title: "ML WEEK 2026", org: "Ostroh Academy", date: "Jan 2026", note: "Winter school on machine learning in a hackathon format. Team project.", img: C + "ml_week_badge.webp", project: "plant-disease" },
-  { title: "Reuse Science School 2026", org: "Kyiv School of Economics and NGO \"GMO\"", date: "Oct 2026", note: "Participant of the final stage in Ternopil.", img: C + "reuse_2026_final.webp" },
+  { title: "Reuse Science School 2026", org: "Kyiv School of Economics and NGO \"GMO\"", date: "Oct 2026", note: "Participant in Ternopil.", img: C + "reuse_2026_final.webp" },
   { title: "Reuse Science School and Conference 2025", org: "EU4Youth", date: "Apr - Aug 2025", note: "Research team lead. Poster at the conference.", img: C + "reuse_2025_poster.webp", project: "turtle-robot" },
   { title: "Hack Club Summer of Making 2025", org: "Hack Club", date: "2025", note: "$15 grant for MemoryCardGame.", img: "assets/img/screenshots/memorycardgame_board.webp", url: "https://summer.hackclub.com/projects/9763", project: "memory-card-game" },
   { title: "EU Camp \"Open EU: Education and Information\"", org: "Erasmus+ Jean Monnet module, Ostroh Academy", date: "Apr 2024", note: "Participant.", img: C + "open_eu_camp.webp" }
@@ -632,6 +634,16 @@ const CV = {
       ]
     },
     {
+      title: "Awards",
+      items: [
+        {
+          title: "Ideas Shield - Winner",
+          date: "Dec 2026, Lviv",
+          points: ["Three-day DeepTech hackathon by Ideas Center of the Ukrainian Catholic University with Sine Engineering and SkyFall. Participants aged 18-24 worked on real tasks from defense-tech companies."]
+        }
+      ]
+    },
+    {
       title: "Machine Learning and Computer Vision",
       items: [
         {
@@ -651,7 +663,7 @@ const CV = {
         {
           title: "Courses in ML and AI",
           date: "2024 - 2026",
-          points: ["OpenCV Bootcamp, OpenCV University (grade 100%, Jul 2026) · Deep Learning in Python, DataCamp (18 h, Aug 2026) · Machine Learning Crash Course: Linear Regression, Google (May 2025) · Artificial Intelligence Technologies in Software Development, IT Step (44 h, Nov 2024)."]
+          points: ["OpenCV Bootcamp, OpenCV University (grade 100%, Jul 2026) · Deep Learning in Python, DataCamp (18 h, Aug 2026) · Introduction to LLMs in Python, DataCamp (3 h, Aug 2026) · Machine Learning Crash Course: Linear Regression, Google (May 2025) · Artificial Intelligence Technologies in Software Development, IT Step (44 h, Nov 2024)."]
         }
       ]
     },
@@ -669,7 +681,7 @@ const CV = {
           ]
         },
         {
-          title: "Reuse Science School 2026 (Kyiv School of Economics and NGO \"GMO\") - participant, final stage",
+          title: "Reuse Science School 2026 (Kyiv School of Economics and NGO \"GMO\") - participant, Ternopil",
           date: "Oct 2026",
           points: []
         }
@@ -926,7 +938,7 @@ const EUROPASS = {
       { date: "11/2024", org: "IT Step Computer Academy", title: "Artificial Intelligence Technologies in Software Development", text: ["Course (44 hours) about using artificial intelligence tools in software development."] }
     ] },
     { title: "Conferences and seminars", items: [
-      { date: "06/10/2026 - 08/10/2026", place: "Ternopil, Ukraine", title: "Reuse Science School 2026", text: ["Participant in the second stage. Organised by the NGO \"GMO\" and the Kyiv School of Economics (KSE)."] },
+      { date: "06/10/2026 - 08/10/2026", place: "Ternopil, Ukraine", title: "Reuse Science School 2026", text: ["Participant. Organised by the NGO \"GMO\" and the Kyiv School of Economics (KSE)."] },
       { date: "26/01/2026 - 30/01/2026", place: "Ostroh, Ukraine", title: "ML WEEK 2026 (winter machine learning school)", project: "plant-disease", text: ["Winter machine learning school in a team hackathon format at Ostroh Academy. Our team built a computer vision model that tells healthy and sick plant leaves apart (see Projects)."] },
       { date: "01/04/2025 - 31/08/2025", place: "Ukraine", title: "Reuse Science School and Conference 2025 (EU4Youth)", project: "turtle-robot", text: ["Research team lead. Our team designed a concept of a biomimetic robot to monitor the European pond turtle, a rare Red Book species. The robot would use cameras, thermal imaging, GPS, LiDAR/IMU, temperature, humidity and water-quality sensors, and send data wirelessly. We presented the project poster at the Reuse Science Conference 2025."] },
       { date: "04/04/2024", place: "Ostroh, Ukraine", title: "EU Camp \"Open EU: Education and Information\" (Erasmus+ Jean Monnet)", text: ["Educational event at the National University of Ostroh Academy about European education opportunities, information resources, rights and digital skills."] }
@@ -946,10 +958,11 @@ const EUROPASS = {
           "Helped the coach at training sessions and showed girls (aged 14-19) how to improve their attack technique"] }
     ] },
     { title: "Honours and awards", items: [
-      { title: "40+ volleyball medals, cups and best player awards", text: ["More than 40 medals, several cups for 1st and 2nd places and several best player awards at volleyball tournaments in different regions of Ukraine."] },
+      { date: "12/2026", title: "Ideas Shield - Winner", org: "Ideas Center of the Ukrainian Catholic University", text: ["Three-day DeepTech hackathon in Lviv by Ideas Center of the Ukrainian Catholic University with Sine Engineering and SkyFall. Participants aged 18-24 worked on real tasks from defense-tech companies."] },
       { title: "Team captain, Ukraine's Second League (volleyball) - Netishyn KDYuSSh USO", text: ["Season 2025-26. Team captain from the start of the season; played in all 3 rounds."] },
       { title: "Player, Ukraine's Second League (volleyball) - KhAES-NAEK", text: ["Season 2023-24."] },
-      { date: "2019", title: "5th place, youth beach-volleyball competition in Ukraine", text: ["Age category: players born in 2007."] }
+      { date: "2019", title: "5th place, youth beach-volleyball competition in Ukraine", text: ["Age category: players born in 2007."] },
+      { title: "40+ volleyball medals, cups and best player awards", text: ["More than 40 medals, several cups for 1st and 2nd places and several best player awards at volleyball tournaments in different regions of Ukraine."] }
     ] },
     { title: "Hobbies and interests", items: [
       { title: "Sport and technology", text: ["Indoor and beach volleyball (since 2017; team captain in Ukraine's Second League, season 2025-26), building robots and electronics."] }

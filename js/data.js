@@ -23,7 +23,7 @@ const PROFILE = {
   email: "nykleban@gmail.com",
   github: "https://github.com/nykleban",
   githubUser: "nykleban",
-  linkedin: "https://www.linkedin.com/in/nazar-kleban-834380367/",
+  linkedin: "https://www.linkedin.com/in/nykleban/",
   telegram: "https://t.me/nykleban",
   telegramHandle: "@nykleban",
   instagram: "https://www.instagram.com/nykleban/",
@@ -39,6 +39,7 @@ const ABOUT = [
 
 const HIGHLIGHTS = [
   "Winner of Ideas Shield, a DeepTech hackathon in Lviv (Dec 2026)",
+  "3rd place and a team grant of 150,000 UAH in the Lviv City Council DefenceTech competition",
   "{count} projects in ML, software, web and embedded systems",
   "Team project at ML WEEK 2026 (computer vision)",
   "Research team lead at Reuse Science School 2025"
@@ -528,7 +529,9 @@ const EDUCATION = [
 const C = "assets/img/certificates/";
 
 const EVENTS = [
+  { title: "DefenceTech grant competition - 3rd place", org: "Lviv City Council", date: "Dec 2026", note: "Competition for early-stage DefenceTech startups. Our team won a grant of 150,000 UAH for a project connected with Ideas Shield.", img: C + "lviv_defencetech_grant_2026.webp" },
   { title: "Ideas Shield - Winner", org: "Ideas Center of the Ukrainian Catholic University", date: "Dec 2026", note: "Three-day DeepTech hackathon in Lviv with Sine Engineering and SkyFall. Participants aged 18-24 worked on real tasks from defense-tech companies.", icon: "trophy" },
+  { title: "Winter Omics Hackathon 2026", org: "Kyiv School of Economics and NGO \"GMO\"", date: "Dec 2026", note: "Bioinformatics hackathon in Kyiv. Participant, team project.", img: C + "winter_omics_2026.webp" },
   { title: "ML WEEK 2026", org: "Ostroh Academy", date: "Jan 2026", note: "Winter school on machine learning in a hackathon format. Team project.", img: C + "ml_week_badge.webp", project: "plant-disease" },
   { title: "Reuse Science School 2026", org: "Kyiv School of Economics and NGO \"GMO\"", date: "Oct 2026", note: "Participant in Ternopil.", img: C + "reuse_2026_final.webp" },
   { title: "Reuse Science School and Conference 2025", org: "EU4Youth", date: "Apr - Aug 2025", note: "Research team lead. Poster at the conference.", img: C + "reuse_2025_poster.webp", project: "turtle-robot" },
@@ -637,6 +640,11 @@ const CV = {
       title: "Awards",
       items: [
         {
+          title: "Lviv City Council DefenceTech grant competition - 3rd place",
+          date: "Dec 2026, Lviv",
+          points: ["Competition for early-stage DefenceTech startups. Our team won a grant of 150,000 UAH for a project connected with Ideas Shield."]
+        },
+        {
           title: "Ideas Shield - Winner",
           date: "Dec 2026, Lviv",
           points: ["Three-day DeepTech hackathon by Ideas Center of the Ukrainian Catholic University with Sine Engineering and SkyFall. Participants aged 18-24 worked on real tasks from defense-tech companies."]
@@ -671,6 +679,16 @@ const CV = {
       title: "Research Programs",
       items: [
         {
+          title: "Winter Omics Hackathon 2026, bioinformatics (KSE and NGO \"GMO\") - participant, Kyiv",
+          date: "Dec 2026",
+          points: []
+        },
+        {
+          title: "Reuse Science School 2026 (Kyiv School of Economics and NGO \"GMO\") - participant, Ternopil",
+          date: "Oct 2026",
+          points: []
+        },
+        {
           title: "Reuse Science School and Conference 2025 (EU4Youth) - Research team lead",
           date: "Apr - Aug 2025",
           project: "turtle-robot",
@@ -679,11 +697,6 @@ const CV = {
             "Our team designed a concept of a biomimetic robot to monitor the European pond turtle, a rare Red Book species. The robot would use cameras, thermal imaging, GPS, LiDAR/IMU, temperature, humidity and water-quality sensors, and send data wirelessly.",
             "Presented the project poster at the Reuse Science Conference 2025."
           ]
-        },
-        {
-          title: "Reuse Science School 2026 (Kyiv School of Economics and NGO \"GMO\") - participant, Ternopil",
-          date: "Oct 2026",
-          points: []
         }
       ]
     },
@@ -854,7 +867,7 @@ const EUROPASS = {
     { label: "Nationality", value: "Ukrainian" },
     { label: "Email address", value: "nykleban@gmail.com", url: "mailto:nykleban@gmail.com" },
     { label: "Website", value: "https://nykleban.github.io/", url: "https://nykleban.github.io/" },
-    { label: "LinkedIn", value: "Nazar Kleban", url: "https://www.linkedin.com/in/nazar-kleban-834380367/" },
+    { label: "LinkedIn", value: "Nazar Kleban", url: "https://www.linkedin.com/in/nykleban/" },
     { label: "Instagram", value: "nykleban", url: "https://www.instagram.com/nykleban/" },
     { label: "GitHub", value: "nykleban", url: "https://github.com/nykleban" },
     { label: "Address", value: "Ostroh, Ukraine (Home)" }

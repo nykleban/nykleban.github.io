@@ -530,7 +530,7 @@ const C = "assets/img/certificates/";
 
 const EVENTS = [
   { title: "DefenceTech grant competition - 3rd place", org: "Lviv City Council", date: "Dec 2026", note: "Competition for early-stage DefenceTech startups. Our team won a grant of 150,000 UAH for a project connected with Ideas Shield.", img: C + "lviv_defencetech_grant_2026.webp" },
-  { title: "Ideas Shield - Winner", org: "Ideas Center of the Ukrainian Catholic University", date: "Dec 2026", note: "Three-day DeepTech hackathon in Lviv with Sine Engineering and SkyFall. Participants aged 18-24 worked on real tasks from defense-tech companies.", icon: "trophy" },
+  { title: "Ideas Shield - Winner", org: "Ideas Center of the Ukrainian Catholic University", date: "Dec 2026", note: "Three-day DeepTech hackathon in Lviv with Sine Engineering and SkyFall. Participants aged 18-24 worked on real tasks from defense-tech companies.", img: C + "ideas_shield_2026_badge.webp", pos: "50% 38%", badge: "trophy" },
   { title: "Winter Omics Hackathon 2026", org: "Kyiv School of Economics and NGO \"GMO\"", date: "Dec 2026", note: "Bioinformatics hackathon in Kyiv. Participant, team project.", img: C + "winter_omics_2026.webp" },
   { title: "ML WEEK 2026", org: "Ostroh Academy", date: "Jan 2026", note: "Winter school on machine learning in a hackathon format. Team project.", img: C + "ml_week_badge.webp", project: "plant-disease" },
   { title: "Reuse Science School 2026", org: "Kyiv School of Economics and NGO \"GMO\"", date: "Oct 2026", note: "Participant in Ternopil.", img: C + "reuse_2026_final.webp" },

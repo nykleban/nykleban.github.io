@@ -293,7 +293,7 @@ section { scroll-margin-top: 24px; }
 .cert:hover { border-color: var(--line-strong); }
 .cert-thumb {
   all: unset; cursor: zoom-in; display: block; aspect-ratio: 16 / 10; background: var(--surface-soft);
-  border-bottom: 1px solid var(--line); overflow: hidden;
+  border-bottom: 1px solid var(--line); overflow: hidden; position: relative;
 }
 .cert-thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .cert-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
@@ -590,3 +590,8 @@ dialog.viewer .close {
 /* card without a picture (e.g. an award) */
 .cert-icon { display: grid; place-items: center; cursor: default; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); color: var(--accent); }
 .cert-icon svg { width: 46%; height: 46%; max-width: 72px; max-height: 72px; }
+
+/* small trophy on the photo of an award (bottom right) */
+.cert-badge { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 38px; height: 38px;
+  border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.cert-badge svg { width: 21px; height: 21px; }

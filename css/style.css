@@ -2055,3 +2055,22 @@ body[data-page="cv"] #bd {
     top: 10px;
   }
 }
+
+/* the space under the last line is the same as over the menu in the header */
+body:not([data-page="404"]) #bd {
+  padding-bottom: 14px;
+}
+#bd > :is(section, article):nth-last-child(2) {
+  margin-bottom: 0;
+}
+@media (max-width: 767px) {
+  body:not([data-page="404"]) #bd {
+    padding-bottom: 10px;
+  }
+}
+.cv-section:last-child .cv-item:last-child {
+  padding-bottom: 0;
+}
+.cv-main li:last-child {
+  margin-bottom: 0;
+}

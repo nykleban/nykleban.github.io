@@ -6,19 +6,20 @@
   <title>Page not found - Nazar Kleban</title>
   <meta name="description" content="Nazar Kleban - Computer Science student (Robotics and Machine Learning). Projects in machine learning, software engineering, web and embedded systems.">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/tektur-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/golos-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <script>try { var t = localStorage.getItem("theme"); if (t && t !== "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <script defer src="/js/icons.js"></script>
   <script defer src="/js/data.js"></script>
   <script defer src="/js/i18n.js"></script>
   <script defer src="/js/main.js"></script>
+  <script defer src="/js/board.js"></script>
 </head>
 <body data-page="404" data-root="/">
-  <aside class="sidebar" id="sidebar"></aside>
-  <div class="main">
-    <main class="content"><section class="nf" id="nf"></section></main>
-    <footer id="footer"></footer>
-  </div>
+  <!-- js/main.js fills the page, js/board.js draws the wires -->
+  <header id="top"></header>
+  <main id="bd"></main>
+  <noscript><p style="padding:20px">This page needs JavaScript. My code is on <a href="https://github.com/nykleban">GitHub</a>.</p></noscript>
 </body>
 </html>

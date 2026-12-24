@@ -1,14 +1,56 @@
-/* Shared page code: side panel, footer, cards, image viewer, and the code for each page. */
+/* Page code: the header, the content of every page, language, themes, image viewer.
+   The wires, pins and the current are in js/board.js. */
 
 const ROOT = document.body.dataset.root || "";
+let page = document.body.dataset.page; // home, project, repos, cv or 404
+const el = (s, r = document) => r.querySelector(s);
 
 function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
-function icon(name) { return ICONS[name] || ""; }
+/* a long name such as MemoryCardGame may only break before a capital letter */
+function breakable(name) {
+  return esc(name).replace(/([a-z])([A-Z])/g, "$1<wbr>$2");
+}
+function icon(name) {
+  return ICONS[name] || "";
+}
 /* dark icons that need to turn light in a dark theme */
 const MONO_ICONS = ["github", "jwt", "django", "websocket", "sqlalchemy", "reactrouter"];
-function skillImg(id) { return `<img src="${ROOT}assets/icons/skills/${id}.svg" alt=""${MONO_ICONS.includes(id) ? ' class="mono"' : ""}>`; }
+function skillImg(id) {
+  return `<img class="ic${MONO_ICONS.includes(id) ? " mono" : ""}" src="${ROOT}assets/icons/skills/${id}.svg" alt="">`;
+}
+function ext(url) {
+  return `href="${esc(url)}" target="_blank" rel="noopener"`;
+}
+function link(text, url) {
+  return /^https?:/.test(url) ? `<a ${ext(url)}>${esc(text)}</a>` : `<a href="${esc(url)}">${esc(text)}</a>`;
+}
+function projectUrl(id) {
+  return `${ROOT}project.html?id=${encodeURIComponent(id)}`;
+}
+function heading(text, tag = "h2", attr = "") {
+  return `<${tag}${attr}><span>${esc(text)}</span></${tag}>`;
+}
+/* a photo that opens in full size */
+function zoom(src, title, pos, whole) {
+  return `<button type="button" class="zoom${whole ? " wide" : ""}" data-title="${esc(title)}" aria-label="${T("img.open")}: ${esc(title)}"><img src="${ROOT}${src}" alt="${esc(title)}" loading="lazy"${pos ? ` style="object-position:${pos}"` : ""}></button>`;
+}
+function techName(t) {
+  return SKILLS[t] || (LANG === "uk" && TECH_UK[t] ? TECH_UK[t] : t);
+}
+/* list of pins: labels go to the left and to the right side of a chip */
+function pins(cls, items) {
+  return `<ul class="${cls}">${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+}
+function pinLabel(id, text) {
+  return `${id ? skillImg(id) : ""}<span${text.length > 30 ? ' class="lg"' : ""}>${esc(text)}</span>`;
+}
+/* a chip with its labels on both sides */
+function pinChip(title, note, labels, rows = 0) {
+  const half = Math.ceil(labels.length / 2);
+  return `<article class="k" style="--n:${Math.max(half, rows)};--m:${half}"><div class="c"><h3>${esc(title)}</h3><p class="s">${esc(note)}</p></div>${pins("tl", labels.slice(0, half))}${pins("tr", labels.slice(half))}</article>`;
+}
 
 /* ---------- Themes ---------- */
 
@@ -19,231 +61,568 @@ const THEME_ANIMATION_MS = 700;
 /* Curve of the movement: "ease-in-out", "ease-out", "linear" or "cubic-bezier(.65,0,.35,1)" */
 const THEME_ANIMATION_EASING = "cubic-bezier(.65, 0, .35, 1)";
 
-const THEMES = [
-  { id: "light", label: T("theme.light") },
-  { id: "black", label: T("theme.black") },
-  { id: "emerald", label: T("theme.emerald") }
-];
+const THEMES = ["light", "black", "emerald"];
 function currentTheme() {
   const t = document.documentElement.dataset.theme;
-  return THEMES.some(x => x.id === t) ? t : "light";
+  return THEMES.includes(t) ? t : "light";
 }
 function applyTheme(id) {
   if (id === "light") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = id;
-  try { localStorage.setItem("theme", id); } catch (e) {}
-  const label = THEMES.find(t => t.id === id).label;
-  document.querySelectorAll(".ts").forEach(b => b.setAttribute("aria-label", `${T("theme")}: ${label}. ${T("theme.change")}`));
+  try {
+    localStorage.setItem("theme", id);
+  } catch (e) {}
+  const b = el("#theme");
+  el("span", b).innerHTML = icon({ light: "sun", black: "moon", emerald: "gem" }[id]);
+  b.title = `${T("theme")}: ${T("theme." + id)}`;
+  b.setAttribute("aria-label", `${T("theme")}: ${T("theme." + id)}. ${T("theme.change")}`);
 }
 function nextTheme() {
-  const i = THEMES.findIndex(t => t.id === currentTheme());
-  applyTheme(THEMES[(i + 1) % THEMES.length].id);
-}
-/* theme switch: round button with a shadow (idea: Uiverse.io by andrew-demchenk0) */
-function themeSwitch(extra = "") {
-  return `<button class="ts ts-round ${extra}" type="button"><span class="ic ic-light">${icon("sun")}</span><span class="ic ic-black">${icon("moon")}</span><span class="ic ic-emerald">${icon("gem")}</span></button>`;
+  applyTheme(THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length]);
 }
 /* the new theme grows as a circle from the button to the farthest corner */
 function changeThemeFrom(btn) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!document.startViewTransition || reduce || THEME_ANIMATION_MS <= 0) { nextTheme(); return; }
-  const r = btn.getBoundingClientRect();
-  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (!document.startViewTransition || reduce || THEME_ANIMATION_MS <= 0) {
+    nextTheme();
+    return;
+  }
+  const r = btn.getBoundingClientRect(),
+    x = r.left + r.width / 2,
+    y = r.top + r.height / 2;
   const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const t = document.startViewTransition(() => nextTheme());
-  const opts = { duration: THEME_ANIMATION_MS, easing: THEME_ANIMATION_EASING };
-  // the mobile top bar is a separate layer: the same circle, moved into the bar's own coordinates
-  const bar = window.matchMedia("(max-width: 860px)").matches ? document.getElementById("sidebar").getBoundingClientRect() : null;
-  t.ready.then(() => {
-    document.documentElement.animate(
-      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-      { ...opts, pseudoElement: "::view-transition-new(root)" }
-    );
-    if (bar) {
-      const bx = x - bar.left, by = y - bar.top;
+  document
+    .startViewTransition(nextTheme)
+    .ready.then(() => {
       document.documentElement.animate(
-        { clipPath: [`circle(0px at ${bx}px ${by}px)`, `circle(${radius}px at ${bx}px ${by}px)`] },
-        { ...opts, pseudoElement: "::view-transition-new(mobile-bar)" }
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: THEME_ANIMATION_MS, easing: THEME_ANIMATION_EASING, pseudoElement: "::view-transition-new(root)" },
       );
-    }
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 
-function setupThemeSwitches() {
-  if (!THEMES.some(t => t.id === document.documentElement.dataset.theme)) delete document.documentElement.dataset.theme;
-  document.addEventListener("click", e => {
-    const btn = e.target.closest(".ts");
-    if (!btn) return;
-    e.stopPropagation();
-    changeThemeFrom(btn);
-  });
-  applyTheme(currentTheme());
-}
-function ext(url) { return `href="${esc(url)}" target="_blank" rel="noopener"`; }
+/* ---------- Header ---------- */
+const SECTIONS = ["about", "projects", "education", "certificates", "skills", "beyond", "contact"];
 
-/* ---------- Language switch (EN / UA), same style as the theme button ---------- */
-function langSwitch(extra = "") {
-  return `<button class="ls ts-round ${extra}" type="button" aria-label="${T("lang.switch")}" title="${T("lang.switch")}"><span class="ls-text">${T("lang.label")}</span></button>`;
-}
-function setupLangSwitches() {
-  document.addEventListener("click", e => {
-    if (!e.target.closest(".ls")) return;
-    e.stopPropagation();
-    try { localStorage.setItem("lang", LANG === "uk" ? "en" : "uk"); } catch (err) {}
+function renderHeader() {
+  const pages = (cls) =>
+    `<a class="${cls}" data-p="cv" href="${ROOT}cv.html">${T("nav.cv")}</a><a class="${cls}" data-p="repos" href="${ROOT}repositories.html">${T("nav.repos")}</a>`;
+  el("#top").innerHTML = `
+    <div class="hd">
+      <p class="me"><a href="${ROOT}index.html">${esc(PROFILE.name)}</a></p>
+      <p class="tools">${pages("")}</p>
+      <div class="sw"><button type="button" class="ls" aria-label="${T("lang.switch")}" title="${T("lang.switch")}"><i></i><i></i><i></i><i></i>${LANG === "uk" ? "UA" : "EN"}</button><button type="button" id="theme"><i></i><i></i><i></i><i></i><span></span></button></div>
+      <nav class="c" aria-label="${T("nav.main")}">${SECTIONS.map((id) => `<a data-sec="${id}" href="${ROOT}index.html#${id}">${T("nav." + id)}<i class="pin"></i></a>`).join("")}${pages("x")}</nav>
+      <svg id="fan" aria-hidden="true"></svg>
+    </div>`;
+  el("#theme").addEventListener("click", (e) => changeThemeFrom(e.currentTarget));
+  el(".ls").addEventListener("click", () => {
+    try {
+      localStorage.setItem("lang", LANG === "uk" ? "en" : "uk");
+    } catch (e) {}
     location.reload();
   });
+  applyTheme(currentTheme());
+  // the soft edges of the phone menu
+  const nav = el(".hd nav"),
+    edges = () => {
+      el(".hd").classList.toggle("more-l", nav.scrollLeft > 4);
+      el(".hd").classList.toggle("more-r", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
+    };
+  nav.addEventListener("scroll", edges, { passive: true });
+  addEventListener("resize", edges);
+  document.fonts.ready.then(edges);
 }
 
-/* ---------- Side panel and footer ---------- */
-function contactButtons(cls = "") {
-  const b = [
-    `<a class="btn primary ${cls}" href="${ROOT}${PROFILE.cv}" download>${icon("download")} ${T("btn.cv")}</a>`,
-    `<a class="btn ${cls}" ${ext(PROFILE.github)}>${icon("github")} GitHub</a>`,
-    `<a class="btn ${cls}" ${ext(PROFILE.linkedin)}>${icon("linkedin")} LinkedIn</a>`,
-    `<a class="btn ${cls}" href="mailto:${PROFILE.email}">${icon("mail")} ${T("btn.email")}</a>`,
-  ];
-  if (PROFILE.instagram) b.push(`<a class="btn ${cls}" ${ext(PROFILE.instagram)}>${icon("instagram")} Instagram</a>`);
-  return b.join("");
+/* puts the content of a page between the layers that js/board.js draws on */
+function setPage(html) {
+  el("#bd").innerHTML =
+    `<svg id="wires" aria-hidden="true"></svg><div id="pins" aria-hidden="true"></div>${html}<svg id="over" aria-hidden="true"></svg>`;
 }
-
-function renderSidebar(page) {
-  const home = page === "home" ? "" : ROOT + "index.html";
-  const nav = ["about", "projects", "education", "certificates", "skills", "beyond", "contact"]
-    .map(id => `<a href="${home}#${id}" data-sec="${id}">${T("nav." + id)}</a>`).join("");
-
-  const sb = document.getElementById("sidebar");
-  sb.innerHTML = `
-    <div class="side-inner">
-      <div class="side-top">
-        <a class="side-name" href="${ROOT}index.html">${esc(PROFILE.name)}</a>
-        ${langSwitch("top-lang")}
-        ${themeSwitch("top-theme")}
-        <button class="menu-btn" type="button" aria-label="${T("menu.open")}" aria-expanded="false" aria-controls="side-drop">
-          <span class="ic-open">${icon("dots")}</span><span class="ic-close">${icon("x")}</span>
-        </button>
-      </div>
-      <div class="side-drop" id="side-drop">
-        <div class="side-meta">
-          <p class="side-info">${PROFILE.sideInfo.map(esc).join("<br>")}</p>
-          <div class="side-icons">
-            <a class="icon-link small" ${ext(PROFILE.github)} aria-label="GitHub" title="GitHub">${icon("github")}</a>
-            <a class="icon-link small" ${ext(PROFILE.linkedin)} aria-label="LinkedIn" title="LinkedIn">${icon("linkedin")}</a>
-            <a class="icon-link small" href="mailto:${PROFILE.email}" aria-label="Email" title="${esc(PROFILE.email)}">${icon("mail")}</a>
-            ${PROFILE.instagram ? `<a class="icon-link small" ${ext(PROFILE.instagram)} aria-label="Instagram" title="Instagram">${icon("instagram")}</a>` : ""}
-          </div>
-        </div>
-        <nav class="side-nav" aria-label="Sections">
-          ${nav}
-          <span class="sep"></span>
-          <a href="${ROOT}cv.html" class="${page === "cv" ? "active" : ""}">${T("nav.cv")}</a>
-          <a href="${ROOT}repositories.html" class="${page === "repos" ? "active" : ""}">${T("nav.repos")}</a>
-        </nav>
-        ${langSwitch("corner-lang")}
-        ${themeSwitch("corner-theme")}
-      </div>
-    </div>`;
-
-  // Mobile menu (three dots)
-  const btn = sb.querySelector(".menu-btn");
-  const setOpen = open => {
-    sb.classList.toggle("open", open);
-    btn.setAttribute("aria-expanded", open);
-    btn.setAttribute("aria-label", open ? T("menu.close") : T("menu.open"));
-  };
-  // numbers for the "step by step" menu animation
-  [sb.querySelector(".side-meta"), ...sb.querySelectorAll(".side-nav a")].forEach((el, i) => el.style.setProperty("--i", i));
-  btn.addEventListener("click", e => { e.stopPropagation(); setOpen(!sb.classList.contains("open")); });
-  sb.querySelectorAll(".side-nav a").forEach(a => a.addEventListener("click", () => setOpen(false)));
-  document.addEventListener("click", e => { if (!sb.contains(e.target)) setOpen(false); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") setOpen(false); });
-}
-
-function renderFooter() {
-  const year = new Date().getFullYear();
-  document.getElementById("footer").innerHTML = `
-    <div class="footer" id="contact">
-      <div>
-        <h2>${T("footer.title")}</h2>
-        <p>${T("footer.text1")} <a href="mailto:${PROFILE.email}">${esc(PROFILE.email)}</a> ${T("footer.text2")} <a ${ext(PROFILE.telegram)}>${esc(PROFILE.telegramHandle)}</a>.</p>
-      </div>
-      <div class="footer-icons">
-        <a class="icon-link" href="mailto:${PROFILE.email}" aria-label="Email">${icon("mail")}</a>
-        <a class="icon-link" ${ext(PROFILE.github)} aria-label="GitHub">${icon("github")}</a>
-        <a class="icon-link" ${ext(PROFILE.linkedin)} aria-label="LinkedIn">${icon("linkedin")}</a>
-        <a class="icon-link" ${ext(PROFILE.telegram)} aria-label="Telegram">${icon("telegram")}</a>
-        ${PROFILE.instagram ? `<a class="icon-link" ${ext(PROFILE.instagram)} aria-label="Instagram">${icon("instagram")}</a>` : ""}
-      </div>
-    </div>
-    <p class="copyright">&copy; ${year} ${esc(PROFILE.name)}. ${T("footer.copy")}</p>`;
-}
-
-/* ---------- Small building blocks ---------- */
-function chip(t) {
-  if (SKILLS[t]) return `<span class="chip">${skillImg(t)}${esc(SKILLS[t])}</span>`;
-  return `<span class="chip">${esc(LANG === "uk" && TECH_UK[t] ? TECH_UK[t] : t)}</span>`;
-}
-function chips(list) { return `<div class="chips">${list.map(chip).join("")}</div>`; }
-
-function linkButtons(l, cls) {
-  const b = [];
-  if (l.github) b.push(`<a class="btn ${cls}" ${ext(l.github)}>${icon("github")} GitHub</a>`);
-  if (l.live) b.push(`<a class="btn ${cls}" ${ext(l.live)}>${icon("link-external")} ${T("btn.live")}</a>`);
-  (l.videos || []).forEach(v => b.push(`<a class="btn ${cls}" ${ext(v.url)}>${icon("play")} ${esc(v.label)}</a>`));
-  if (l.drive) b.push(`<a class="btn ${cls}" ${ext(l.drive)}>${icon("drive")} Drive</a>`);
-  (l.extra || []).forEach(v => b.push(`<a class="btn ${cls}" ${ext(v.url)}>${icon("link-external")} ${esc(v.label)}</a>`));
-  return b.join("");
-}
-
-function projectUrl(id) { return `${ROOT}project.html?id=${encodeURIComponent(id)}`; }
-
-function projectCard(p) {
-  const url = projectUrl(p.id);
-  const iconTech = p.tech.filter(t => SKILLS[t]).slice(0, 3);
-  const media = p.images.length
-    ? `<a class="card-media" href="${url}" tabindex="-1" aria-hidden="true"><img src="${ROOT}${p.images[0].src}" alt="" loading="lazy"></a>`
-    : `<a class="card-media icons" href="${url}" tabindex="-1" aria-hidden="true">${iconTech.map(t => skillImg(t)).join("")}</a>`;
-  return `
-    <article class="card" data-cat="${p.category}">
-      ${media}
-      <div class="card-body">
-        <div class="card-head">
-          <span class="repo-ic">${icon("repo")}</span>
-          <div>
-            <h3 class="card-title"><a href="${url}">${esc(p.title)}</a>${p.team ? `<span class="badge">${T("badge.team")}</span>` : ""}</h3>
-            ${p.subtitle ? `<p class="card-sub">${esc(p.subtitle)}</p>` : ""}
-          </div>
-        </div>
-        <p class="card-text">${esc(p.short)}</p>
-        ${chips(p.tech.slice(0, 6))}
-        <div class="card-actions">
-          ${linkButtons(p.links, "small")}
-          <a class="btn small" href="${url}">${T("btn.details")} ${icon("arrow-right")}</a>
-        </div>
-      </div>
-    </article>`;
+function copyright() {
+  return `<p class="copy">&copy; ${new Date().getFullYear()} ${esc(PROFILE.name)}. ${T("footer.copy")}</p>`;
 }
 
 /* ---------- Image viewer ---------- */
 function setupViewer() {
-  const d = document.createElement("dialog");
-  d.className = "viewer";
-  d.innerHTML = `<button class="close" aria-label="Close">${icon("x")}</button><img alt=""><p></p>`;
-  document.body.appendChild(d);
-  d.addEventListener("click", e => { if (e.target === d || e.target.closest(".close")) d.close(); });
-  document.addEventListener("click", e => {
-    const t = e.target.closest("[data-full]");
-    if (!t) return;
-    d.querySelector("img").src = t.dataset.full;
-    d.querySelector("img").alt = t.dataset.caption || "";
-    d.querySelector("p").textContent = t.dataset.caption || "";
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<canvas id="cur" aria-hidden="true"></canvas><dialog id="big"><button type="button">${T("close")}</button><img alt=""><p></p></dialog>`,
+  );
+  const d = el("#big");
+  d.addEventListener("click", () => d.close());
+  document.addEventListener("click", (e) => {
+    const z = e.target.closest(".zoom");
+    if (!z) return;
+    el("img", d).src = el("img", z).src;
+    el("img", d).alt = z.dataset.title;
+    el("p", d).textContent = z.dataset.title;
     d.showModal();
   });
 }
 
-/* Animated face for the 404 page (idea and drawing: Uiverse.io by preet_7613) */
+/* ---------- Home page ---------- */
+function projectLinks(p) {
+  const l = p.links,
+    a = [];
+  if (l.github) a.push(["GitHub", l.github]);
+  (l.videos || []).forEach((v) => a.push([v.label, v.url]));
+  if (l.live) a.push([T("btn.live"), l.live]);
+  if (l.drive) a.push(["Drive", l.drive]);
+  (l.extra || []).forEach((v) => a.push([v.label, v.url]));
+  return a;
+}
+/* photo of a project, or its three main technologies if there is no photo */
+function projectImage(p) {
+  return p.images.length
+    ? `<img src="${ROOT}${p.images[0].src}" alt="" loading="lazy">`
+    : `<div class="trio">${p.tech
+        .filter((t) => SKILLS[t])
+        .slice(0, 3)
+        .map(skillImg)
+        .join("")}</div>`;
+}
+function projectSub(p) {
+  return esc([p.subtitle, p.team && T("badge.team")].filter(Boolean).join(". "));
+}
+
+function projectCard(p) {
+  return `
+    <article class="c pj" data-cat="${p.category}">
+      ${projectImage(p)}
+      <div class="in"><h3><a href="${projectUrl(p.id)}">${breakable(p.title)}</a></h3><p class="s">${projectSub(p)}</p><p>${esc(p.short)}</p></div>
+      ${pins(
+        "tl",
+        p.tech.map((t) => esc(techName(t))),
+      )}
+      ${pins(
+        "tr",
+        projectLinks(p)
+          .concat([[T("btn.details"), projectUrl(p.id)]])
+          .map(([t, u]) => link(t, u)),
+      )}
+    </article>`;
+}
+
+function eventCard(e) {
+  const links = [];
+  if (e.project) links.push(link(T("cert.project"), projectUrl(e.project)));
+  if (e.url) links.push(link(T("cert.link"), e.url));
+  return `<article class="c ev">${zoom(e.img, e.title, e.pos)}<div class="in"><h3>${esc(e.title)}</h3><p class="s">${esc(e.org)}, ${esc(e.date)}</p><p>${esc(e.note)}</p>${links.length ? `<p class="lk">${links.join("")}</p>` : ""}</div></article>`;
+}
+function awardCard(e) {
+  return `<article class="c aw">${zoom(e.img, e.title, e.pos)}<div class="in"><p class="win">${esc(e.award)}</p><h3>${esc(e.title)}</h3><p>${esc(e.org)}, ${esc(e.date)}</p><p>${esc(e.note)}</p></div></article>`;
+}
+
+/* certificates stand five in a row. The last group can stand beside the end of the group before it */
+function courseGroups() {
+  const list = COURSE_GROUPS.map((g) => ({ g, items: COURSES.filter((c) => c.group === g.id) })).filter((x) => x.items.length);
+  const n = list.length,
+    a = list[n - 2],
+    b = list[n - 1],
+    rest = a ? a.items.length % 5 : 0;
+  const beside = rest > 0 && a.items.length > 5 && rest + b.items.length < 5;
+  const row = 1 + list.slice(0, -1).reduce((s, x) => s + 1 + Math.ceil(x.items.length / 5), 0) - 1;
+  return `<div class="cgs" style="--row:${row};--col:${6 - (b ? b.items.length : 0)}">${list
+    .map(
+      (x, i) => `
+    <section class="cg${beside && i === n - 1 ? " beside" : beside && i === n - 2 ? " rest" : ""}"><h3>${esc(x.g.label)}</h3><div>${x.items
+      .map(
+        (c, k) => `
+      <article class="c r${k >= x.items.length - rest ? " last" : ""}">${zoom(c.img, c.title)}<div class="in"><h4>${c.url ? link(c.title, c.url) : esc(c.title)}</h4><p class="s">${esc(c.org)}, ${esc(c.date)}</p><p class="s">${esc(c.note || "")}</p></div></article>`,
+      )
+      .join("")}</div></section>`,
+    )
+    .join("")}</div>`;
+}
+
+function skillColumns() {
+  // left and right column; js/board.js puts a ground sign under each of them
+  const columns = [
+    [0, 4, 5],
+    [1, 2, 3],
+  ];
+  return `<div class="ks">${columns
+    .map(
+      (c) =>
+        `<div class="kc">${c
+          .map((i) => SKILL_GROUPS[i])
+          .filter(Boolean)
+          .map((g) => {
+            const labels = g.icons.map((t) => pinLabel(t, SKILLS[t])).concat(g.more.map((t) => pinLabel("", t)));
+            return pinChip(g.label, plural(labels.length, "n.skills"), labels);
+          })
+          .join("")}</div>`,
+    )
+    .join("")}</div>`;
+}
+
+function renderHome() {
+  const order = CATEGORIES.map((c) => c.id);
+  const projects = ["hardware", "software", "ml", "web", "research"]
+    .concat(order)
+    .filter((c, i, a) => a.indexOf(c) === i && c !== "all")
+    .flatMap((c) => PROJECTS.filter((p) => p.category === c));
+  const mail = link(PROFILE.email, "mailto:" + PROFILE.email),
+    cv = `<a class="b" href="${ROOT}${PROFILE.cv}" download>${T("btn.cv")}</a>`;
+  const contacts = [
+    [T("btn.email"), "mailto:" + PROFILE.email],
+    ["GitHub", PROFILE.github],
+    ["LinkedIn", PROFILE.linkedin],
+    ["Telegram", PROFILE.telegram],
+    ["Instagram", PROFILE.instagram],
+  ].filter((x) => x[1]);
+
+  setPage(`
+    <section id="about">
+      <div class="hero">
+        <div class="c main"><h1>${esc(PROFILE.name)}</h1>${ABOUT.map((t) => `<p>${esc(t)}</p>`).join("")}
+          <p class="lk">${cv}${[
+            ["GitHub", PROFILE.github],
+            ["LinkedIn", PROFILE.linkedin],
+            [T("btn.email"), "mailto:" + PROFILE.email],
+            ["Instagram", PROFILE.instagram],
+          ]
+            .filter((x) => x[1])
+            .map(([t, u]) => link(t, u))
+            .join("")}</p></div>
+        <div class="c ph"><img src="${ROOT}${PROFILE.photo}" alt="${esc(PROFILE.name)}"></div>
+      </div>
+      <div class="hls">${HIGHLIGHTS.map((h) => `<a class="c hl${h.hot ? " hot" : ""}${h.long ? " low" : ""}" href="index.html#${h.to}">${h.big ? `<b>${esc(h.big.replace("{count}", PROJECTS.length))}</b>` : ""}<span>${esc(h.text)}</span></a>`).join("")}</div>
+    </section>
+
+    <section id="projects">${heading(T("sec.projects"))}
+      <p class="flt" role="group" aria-label="${T("filter")}">${CATEGORIES.map((c) => `<button type="button" data-f="${c.id}" aria-pressed="${c.id === "all"}">${esc(c.label)} ${c.id === "all" ? PROJECTS.length : PROJECTS.filter((p) => p.category === c.id).length}</button>`).join("")}</p>
+      <div class="pjs">${projects.map(projectCard).join("")}</div>
+    </section>
+
+    <section id="education">${heading(T("sec.education"))}
+      <div class="two">${EDUCATION.map((e) => `<article class="c ed">${e.logo ? `<img src="${ROOT}${e.logo}" alt="">` : ""}<div><h3>${e.url ? link(e.school, e.url) : esc(e.school)}</h3><p>${esc(e.degree)}</p><p class="s">${esc(e.place)}. ${esc(e.dates)}</p></div></article>`).join("")}</div>
+    </section>
+
+    <section id="certificates">${heading(T("sec.certificates"))}
+      <div class="aws">${EVENTS.filter((e) => e.award)
+        .map(awardCard)
+        .join("")}</div>
+      <div class="evs">${EVENTS.filter((e) => !e.award)
+        .map(eventCard)
+        .join("")}</div>
+      ${courseGroups()}
+    </section>
+
+    <section id="skills">${heading(T("sec.skills"))}
+      ${skillColumns()}
+      ${heading(T("skills.langs"), "h2", ' class="sub" id="languages"')}
+      <div class="two langs">${LANGUAGES.map((l) => `<p class="c lc"><b>${esc(l.name)}</b>${esc(l.level)}</p>`).join("")}</div>
+    </section>
+
+    <section id="beyond">${heading(T("sec.beyond"))}
+      <div class="two">${BEYOND.map((b) => `<article class="c bx"><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></article>`).join("")}</div>
+    </section>
+
+    <section id="contact">${heading(T("footer.title"))}
+      <p class="say">${T("footer.text1")} ${mail} ${T("footer.text2")} ${link(PROFILE.telegramHandle, PROFILE.telegram)}.</p>
+      <div class="fs">${contacts.map(([t, u]) => `<a class="c f" ${/^http/.test(u) ? ext(u) : `href="${esc(u)}"`}>${esc(t)}</a>`).join("")}<a class="c f" href="${ROOT}${PROFILE.cv}" download>${T("btn.cv")}</a></div>
+      ${copyright()}
+    </section>`);
+
+  document.querySelectorAll(".flt button").forEach((b) =>
+    b.addEventListener("click", () => {
+      showProjects(b.dataset.f);
+      setUrl("index.html" + (filter === "all" ? "#projects" : "#projects/" + filter));
+    }),
+  );
+  showProjects(filter);
+}
+/* the project filter; the address keeps it, for example index.html#projects/hardware */
+let filter = "all";
+function showProjects(cat) {
+  filter = CATEGORIES.some((c) => c.id === cat) ? cat : "all";
+  document.querySelectorAll(".flt button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === filter));
+  document.querySelectorAll(".pj").forEach((c) => {
+    c.hidden = filter !== "all" && c.dataset.cat !== filter;
+  });
+  if (window.board) board.route();
+}
+
+/* ---------- Project page ---------- */
+function renderProject() {
+  const id = here.searchParams.get("id");
+  const i = PROJECTS.findIndex((p) => p.id === id);
+  if (i < 0) {
+    setPage(
+      `<section class="nf"><div class="c main"><h1>${T("p.notfound")}</h1><p class="lk"><a class="btn" data-back href="index.html#projects">${T("p.back")}</a></p></div></section>`,
+    );
+    return;
+  }
+  const p = PROJECTS[i],
+    cat = CATEGORIES.find((c) => c.id === p.category),
+    cover = p.images[0];
+  const prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length],
+    next = PROJECTS[(i + 1) % PROJECTS.length];
+  const cards = [
+    ["p.role", p.role],
+    ["p.result", p.result],
+  ].filter((x) => x[1]);
+  document.title = `${p.title} - ${PROFILE.name}`;
+
+  setPage(`
+    <article class="sheet">
+      <p class="back"><a class="btn" data-back href="index.html#projects">${T("p.back")}</a><a href="index.html#projects/${p.category}">${esc(cat.label)}</a></p>
+      <div class="hero${cover ? "" : " one"}">
+        <div class="c main"><h1>${breakable(p.title)}</h1>
+          <p class="s">${esc([p.subtitle, p.date, p.team && T("badge.team")].filter(Boolean).join(". "))}</p><p>${esc(p.short)}</p>
+          <p class="lk">${projectLinks(p)
+            .map(([t, u]) => link(t, u))
+            .join("")}</p></div>
+        ${cover ? `<div class="c ph">${zoom(cover.src, cover.caption)}</div>` : ""}
+      </div>
+    </article>
+    <section id="p-about">${heading(T("p.about"))}
+      <div class="txt">${p.about.map((t) => `<p>${esc(t)}</p>`).join("")}</div>
+      ${cards.length ? `<div class="two role${cards.length < 2 ? " one" : ""}">${cards.map(([k, t]) => `<article class="c bx"><h3>${T(k)}</h3><p>${esc(t)}</p></article>`).join("")}</div>` : ""}
+    </section>
+    ${
+      p.features && p.features.length
+        ? `<section id="p-does">${heading(T("p.does"))}
+      <div class="two solo"><div class="c bx"><ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div></div></section>`
+        : ""
+    }
+    <section id="p-tech">${heading(T("p.tech"))}
+      <div class="tech">${pinChip(
+        p.title,
+        plural(p.tech.length, "n.tech"),
+        p.tech.map((t) => pinLabel(SKILLS[t] ? t : "", techName(t))),
+        4,
+      )}</div></section>
+    ${
+      p.images.length > 1
+        ? `<section id="p-gallery">${heading(T("p.gallery"))}
+      <div class="evs gal">${p.images
+        .slice(1)
+        .map(
+          (im) =>
+            `<figure class="c ev" style="margin:0">${zoom(im.src, im.caption, "", im.whole)}<figcaption class="in"><p>${esc(im.caption)}</p></figcaption></figure>`,
+        )
+        .join("")}</div></section>`
+        : ""
+    }
+    <section id="p-more">${heading(T("p.more"))}
+      <div class="two langs">${[
+        ["p.prev", prev],
+        ["p.next", next],
+      ]
+        .map(([k, x]) => `<a class="c lc nx" href="${projectUrl(x.id)}"><small>${T(k)}</small><b>${esc(x.title)}</b></a>`)
+        .join("")}</div>
+      ${copyright()}
+    </section>`);
+  // slides and screenshots are shown whole, photos fill the frame
+  document.querySelectorAll(".gal img").forEach((im) => {
+    const fit = () => im.naturalWidth > im.naturalHeight * 1.45 && im.closest(".zoom").classList.add("wide");
+    im.addEventListener("load", fit);
+    if (im.complete) fit();
+  });
+}
+
+/* ---------- Repositories page ---------- */
+const LANG_COLORS = {
+  "C++": "#f34b7d",
+  "C#": "#178600",
+  Python: "#3572A5",
+  JavaScript: "#f1e05a",
+  HTML: "#e34c26",
+  "Jupyter Notebook": "#DA5B0B",
+  TypeScript: "#3178c6",
+  CSS: "#563d7c",
+  C: "#555555",
+  Java: "#b07219",
+};
+const FALLBACK_LANG = {
+  "nykleban/rx5808-video-receiver": "C++",
+  "anbgou/ml_week": "Jupyter Notebook",
+  "nykleban/ESP32-WEB-Radar-System": "HTML",
+  "Project-Organization-2026/Auction-react-aspnet": "C#",
+  "nykleban/SteamClone": "C#",
+  "nykleban/PythonBackendAlembic": "Python",
+  "nykleban/TravelUkraine_Django": "HTML",
+  "nykleban/ArduinoLabs": "C++",
+  "nykleban/Ping-Pong-robot": "C++",
+  "nykleban/MemoryCardGame": "JavaScript",
+  "nykleban/ReactExamCars": "JavaScript",
+};
+function langDot(l) {
+  return `<i class="dot" style="background:${LANG_COLORS[l] || "#8b9692"}"></i>`;
+}
+
+function repoCard(full, desc, info, project) {
+  const [owner, name] = full.split("/");
+  const lang = (info && info.language) || FALLBACK_LANG[full];
+  const meta = [];
+  if (lang) meta.push(`<span>${langDot(lang)}${esc(lang)}</span>`);
+  if (info)
+    meta.push(
+      `<span>${T("repos.updated")} ${new Date(info.pushed_at).toLocaleDateString(T("date.locale"), { month: "short", year: "numeric" })}</span>`,
+    );
+  if (project) meta.push(link(T("repos.page"), projectUrl(project)));
+  return `<article class="c rp"><h3><a ${ext("https://github.com/" + full)}>${esc(name)}</a>${owner !== PROFILE.githubUser ? ` <small>${esc(owner)}</small>` : ""}</h3>${desc ? `<p>${esc(desc)}</p>` : ""}<p class="meta">${meta.join("")}</p></article>`;
+}
+
+let github = null; // the answer of GitHub is kept, so the page opens at once the second time
+async function renderRepos() {
+  setPage(`
+    <section id="r-top">${heading(T("repos.title"), "h1", ' class="hh"')}
+      <p class="lead">${T("repos.lead")}</p>
+      <div id="gh-stats"><p class="lead">${T("repos.loadingStats")}</p></div></section>
+    <section id="r-main">${heading(T("repos.main"))}<div class="reps" id="featured-repos"></div></section>
+    <section id="r-more">${heading(T("repos.other"))}<div class="reps" id="more-repos"></div><p class="lead" id="more-note">${T("repos.loading")}</p>${copyright()}</section>`);
+  const featured = el("#featured-repos"),
+    more = el("#more-repos"),
+    note = el("#more-note"),
+    stats = el("#gh-stats");
+  featured.innerHTML = FEATURED_REPOS.map((r) => repoCard(r.repo, r.desc, null, r.project)).join("");
+
+  try {
+    const user = PROFILE.githubUser;
+    const get = (url) =>
+      fetch(url).then((r) => {
+        if (!r.ok) throw 0;
+        return r.json();
+      });
+    const [u, repos, extra] = await (github =
+      github ||
+      Promise.all([
+        get(`https://api.github.com/users/${user}`),
+        get(`https://api.github.com/users/${user}/repos?per_page=100&sort=pushed`),
+        Promise.all(
+          FEATURED_REPOS.filter((r) => !r.repo.startsWith(user + "/")).map((r) => get(`https://api.github.com/repos/${r.repo}`).catch(() => null)),
+        ),
+      ]));
+    const byName = {};
+    repos.concat(extra.filter(Boolean)).forEach((r) => {
+      byName[r.full_name] = r;
+    });
+    featured.innerHTML = FEATURED_REPOS.map((r) => repoCard(r.repo, r.desc, byName[r.repo], r.project)).join("");
+
+    const own = repos.filter((r) => !r.fork),
+      main = new Set(FEATURED_REPOS.map((r) => r.repo.toLowerCase()));
+    const rest = own.filter((r) => !main.has(r.full_name.toLowerCase()));
+    more.innerHTML = rest.map((r) => repoCard(r.full_name, r.description, r, null)).join("");
+    note.textContent = rest.length ? "" : T("repos.none");
+
+    const langs = {};
+    own.forEach((r) => {
+      if (r.language) langs[r.language] = (langs[r.language] || 0) + 1;
+    });
+    const total = Object.values(langs).reduce((a, b) => a + b, 0),
+      sorted = Object.entries(langs).sort((a, b) => b[1] - a[1]);
+    stats.innerHTML = `
+      <div class="stats">${[
+        [u.public_repos, "repos.public"],
+        [sorted.length, "repos.langs"],
+        [FEATURED_REPOS.length, "repos.projects"],
+        [new Date(u.created_at).getFullYear(), "repos.since"],
+      ]
+        .map(([n, k]) => `<div class="c stat"><b>${n}</b><span>${T(k)}</span></div>`)
+        .join("")}</div>
+      <div class="langs-used"><div class="lang-bar">${sorted.map(([l, n]) => `<span title="${esc(l)}" style="width:${(n / total) * 100}%;background:${LANG_COLORS[l] || "#8b9692"}"></span>`).join("")}</div>
+        <p class="lang-list">${sorted.map(([l, n]) => `<span>${langDot(l)}${esc(l)} ${Math.round((n / total) * 100)}%</span>`).join("")}</p>
+        <p class="s" style="margin-top:10px">${T("repos.note")}</p></div>`;
+  } catch (e) {
+    github = null;
+    stats.innerHTML = `<p class="lead">${T("repos.error")} <a ${ext(PROFILE.github)}>${T("repos.open")}</a>.</p>`;
+    note.innerHTML = `<a ${ext(PROFILE.github + "?tab=repositories")}>${T("repos.all")}</a>.`;
+  }
+  if (window.board && page === "repos") board.route();
+}
+
+/* ---------- CV page ---------- */
+function cvPage(head, body, europass) {
+  const tab = (on, href, label) => `<a class="cv-tab${on ? " active" : ""}" href="${href}"${on ? ' aria-current="page"' : ""}>${label}</a>`;
+  setPage(`<nav class="cv-tabs" aria-label="CV">${tab(!europass, "cv.html", T("cv.tab.cv"))}${tab(europass, "cv.html?type=europass", T("cv.tab.europass"))}</nav>
+    <div class="cv-head">${head}</div><div class="cv-body">${body}</div>`);
+}
+function cvLink(id) {
+  return id ? ` <a class="cv-proj" href="${projectUrl(id)}">${T("cv.project")}</a>` : "";
+}
+function pdfButton(url) {
+  return `<a class="pdf" href="${url}" download>${T("btn.pdf")}</a>`;
+}
+
+function renderCV() {
+  if (here.searchParams.get("type") === "europass") return renderEuropass();
+  cvPage(
+    `
+    <div>
+      <h1 class="cv-name">${esc(PROFILE.name)}</h1>
+      <p class="cv-contacts">${esc(CV.location)}, ${link(PROFILE.email, "mailto:" + PROFILE.email)}, ${link("github.com/" + PROFILE.githubUser, PROFILE.github)}, ${link("LinkedIn", PROFILE.linkedin)}</p>
+      <p class="cv-interests"><b>${T("cv.interests")}</b> ${esc(CV.interests)}</p>
+    </div>${pdfButton(PROFILE.cv)}`,
+    CV.sections
+      .map(
+        (sec) => `<section class="cv-section"><h2>${esc(sec.title)}</h2>
+      ${sec.items
+        .map(
+          (it) => `<div class="cv-item"><div class="cv-date">${it.date ? `<span>${esc(it.date)}</span>` : ""}</div>
+        <div class="cv-main">${it.title ? `<h3>${esc(it.title)}${cvLink(it.project)}</h3>` : ""}
+        ${it.sub ? `<p class="cv-sub">${esc(it.sub)}</p>` : ""}
+        ${it.points && it.points.length ? `<ul>${it.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</div></div>`,
+        )
+        .join("")}
+    </section>`,
+      )
+      .join(""),
+  );
+}
+
+function renderEuropass() {
+  const E = EUROPASS;
+  document.title = T("title.europass");
+  const item = (
+    it,
+  ) => `<div class="cv-item"><div class="cv-date">${it.date ? `<span>${esc(it.date)}</span>` : ""}${it.place ? `<small>${esc(it.place)}</small>` : ""}</div>
+    <div class="cv-main">
+      ${it.title ? `<h3>${it.link ? link(it.title, it.link) : esc(it.title)}${cvLink(it.project)}</h3>` : ""}
+      ${it.org ? `<p class="cv-sub">${esc(it.org)}</p>` : ""}
+      ${it.sub ? `<p class="cv-sub">${esc(it.sub)}</p>` : ""}
+      ${(it.text || []).map((t) => `<p class="ep-text">${esc(t)}</p>`).join("")}
+      ${it.bullets && it.bullets.length ? `<ul>${it.bullets.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    </div></div>`;
+  const section = (sec) => {
+    let body = "";
+    if (sec.items) body = sec.items.map(item).join("");
+    else if (sec.skills)
+      body = `<div class="ep-skills">${sec.skills.map((g) => `<div class="ep-skill"><h3>${esc(g.label)}</h3><p>${g.items.map(esc).join(" | ")}</p></div>`).join("")}</div>`;
+    else if (sec.languages) {
+      const L = sec.languages;
+      body = `<p class="ep-text"><b>Mother tongue(s):</b> ${esc(L.mother)}</p>
+        <p class="ep-text"><b>Other language(s):</b></p>
+        <div class="ep-table-wrap"><table class="ep-table">
+          <thead><tr><th rowspan="2"></th><th colspan="2">Understanding</th><th colspan="2">Speaking</th><th>Writing</th></tr>
+            <tr><th>Listening</th><th>Reading</th><th>Spoken production</th><th>Spoken interaction</th><th></th></tr></thead>
+          <tbody>${L.others.map((l) => `<tr><th>${esc(l.name)}</th><td data-l="Listening">${l.listening}</td><td data-l="Reading">${l.reading}</td><td data-l="Spoken production">${l.production}</td><td data-l="Spoken interaction">${l.interaction}</td><td data-l="Writing">${l.writing}</td></tr>`).join("")}</tbody>
+        </table></div>
+        <p class="cv-sub">${esc(L.note)}</p>`;
+    }
+    return `<section class="cv-section"><h2>${esc(sec.title)}</h2>${body}</section>`;
+  };
+  cvPage(
+    `
+    <div>
+      <p class="ep-label">Europass CV</p>${LANG === "uk" ? `<p class="cv-sub">${T("cv.ep.note")}</p>` : ""}
+      <h1 class="cv-name">${esc(PROFILE.name)}</h1>
+      <dl class="ep-info">${E.info.map((i) => `<div><dt>${esc(i.label)}:</dt><dd>${i.url ? link(i.value, i.url) : esc(i.value)}</dd></div>`).join("")}</dl>
+    </div>${pdfButton(E.pdf)}`,
+    `<section class="cv-section"><h2>About me</h2><p>${esc(E.about)}</p></section>` + E.sections.map(section).join(""),
+    true,
+  );
+}
+
+/* ---------- 404 page ---------- */
+/* Animated face (idea and drawing: Uiverse.io by preet_7613) */
 const FACE_SVG = `
   <svg class="face" viewBox="0 0 320 380" aria-hidden="true">
-    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="25">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
       <g class="face__eyes" transform="translate(0,112.5)">
         <g transform="translate(15,0)">
           <polyline class="face__eye-lid" points="37,0 0,120 75,120"></polyline>
@@ -261,325 +640,137 @@ const FACE_SVG = `
       </g>
     </g>
   </svg>`;
-
-/* ---------- Home page ---------- */
-function renderHome() {
-  document.getElementById("hero").innerHTML = `
-    <figure class="hero-photo">
-      <div class="hero-img"><span>NK</span><img src="${PROFILE.photo}" alt="${esc(PROFILE.name)}" onerror="this.remove()"></div>
-      <figcaption>${esc(PROFILE.photoCaption)}</figcaption>
-    </figure>
-    <div class="hero-text">
-      <h1 class="main-title">${esc(PROFILE.name)}</h1>
-      ${ABOUT.map((t, i) => `<p class="${i === 0 ? "hero-lead" : "hero-p"}">${esc(t)}</p>`).join("")}
-      <ul class="hero-points">${HIGHLIGHTS.map(h => `<li>${esc(h.replace("{count}", PROJECTS.length))}</li>`).join("")}</ul>
-      <div class="hero-links">${contactButtons()}</div>
-      <a class="btn" href="#projects">${T("btn.projects")} ${icon("arrow-right")}</a>
-    </div>`;
-
-  // Projects + filter
-  const grid = document.getElementById("project-grid");
-  const filters = document.getElementById("filters");
-  filters.innerHTML = CATEGORIES.map(c => {
-    const n = c.id === "all" ? PROJECTS.length : PROJECTS.filter(p => p.category === c.id).length;
-    return `<button class="filter" data-cat="${c.id}" aria-pressed="${c.id === "all"}">${esc(c.label)}<span class="count">${n}</span></button>`;
-  }).map((b, i) => i === 2 ? b + `<span class="filters-break"></span>` : b).join("");
-  const show = cat => {
-    grid.innerHTML = PROJECTS.filter(p => cat === "all" || p.category === cat).map(projectCard).join("");
-    filters.querySelectorAll(".filter").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === cat));
-  };
-  filters.addEventListener("click", e => {
-    const b = e.target.closest(".filter");
-    if (!b) return;
-    show(b.dataset.cat);
-    history.replaceState(null, "", b.dataset.cat === "all" ? "#projects" : "#projects/" + b.dataset.cat);
-  });
-  const m = location.hash.match(/^#projects\/(\w+)/);
-  show(m && CATEGORIES.some(c => c.id === m[1]) ? m[1] : "all");
-
-  // Education
-  document.getElementById("edu").innerHTML = EDUCATION.map(e => `
-    <div class="edu-item">
-      ${e.logo ? `<img class="edu-logo" src="${e.logo}" alt="${esc(e.school)} logo">` : `<span class="edu-ic">${icon("mortar-board")}</span>`}
-      <div><h3>${e.url ? `<a class="plain-link" ${ext(e.url)}>${esc(e.school)} ${icon("link-external")}</a>` : esc(e.school)}</h3><p>${esc(e.degree)}</p><p>${esc(e.place)}</p></div>
-      <span class="edu-dates">${esc(e.dates)}</span>
-    </div>`).join("");
-
-  // Certificates and events
-  const certCard = c => `
-    <div class="cert">
-      ${c.img ? `<button class="cert-thumb" data-full="${ROOT}${c.img}" data-caption="${esc(c.title)}" aria-label="${T("img.open")}: ${esc(c.title)}">
-        <img src="${ROOT}${c.img}" alt="" loading="lazy"${c.pos ? ` style="object-position:${c.pos}"` : ""}>${c.badge ? `<span class="cert-badge" title="${esc(T("award.won"))}">${icon(c.badge)}</span>` : ""}
-      </button>` : `<div class="cert-thumb cert-icon" aria-hidden="true">${icon(c.icon || "trophy")}</div>`}
-      <div class="cert-body">
-        <p class="cert-title">${esc(c.title)}</p>
-        <p class="cert-meta">${esc(c.org)} · ${esc(c.date)}</p>
-        ${c.note ? `<p class="cert-note">${esc(c.note)}</p>` : ""}
-        ${(c.url || c.project) ? `<div class="cert-links">
-          ${c.project ? `<a href="${projectUrl(c.project)}">${T("cert.project")} ${icon("arrow-right")}</a>` : ""}
-          ${c.url ? `<a ${ext(c.url)}>${T("cert.link")} ${icon("link-external")}</a>` : ""}
-        </div>` : ""}
-      </div>
-    </div>`;
-  document.getElementById("events").innerHTML = EVENTS.map(certCard).join("");
-  document.getElementById("courses").innerHTML = COURSE_GROUPS.map(g => `
-    <h3 class="sub-title">${esc(g.label)}</h3>
-    <div class="cert-grid">${COURSES.filter(c => c.group === g.id).map(certCard).join("")}</div>`).join("");
-
-  // Skills
-  document.getElementById("skill-groups").innerHTML = SKILL_GROUPS.map(g => `
-    <div class="skill-group">
-      <h3>${esc(g.label)}</h3>
-      <div class="skill-icons">${g.icons.map(i => `<div class="skill">${skillImg(i)}${esc(SKILLS[i])}</div>`).join("")}</div>
-      ${g.more.length ? `<p class="skill-more"><b>${T("skills.also")}</b> ${g.more.map(esc).join(", ")}</p>` : ""}
-    </div>`).join("");
-  document.getElementById("langs").innerHTML = `<span><b>${T("skills.langs")}</b></span>` +
-    LANGUAGES.map(l => `<span><b>${esc(l.name)}</b> - ${esc(l.level)}</span>`).join("");
-
-  // Beyond code
-  document.getElementById("beyond-list").innerHTML = BEYOND.map(b => `
-    <div class="beyond-item"><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></div>`).join("");
-
-  // Highlight the current section in the side panel
-  const links = [...document.querySelectorAll(".side-nav a[data-sec]")];
-  const secs = links.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
-  let clicked = null;
-  const mark = id => links.forEach(a => a.classList.toggle("active", a.dataset.sec === id));
-  const update = () => {
-    if (clicked) return;
-    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-    if (atBottom) { mark(secs[secs.length - 1].id); return; }   // bottom of the page = Contact
-    const line = window.innerHeight * 0.35;
-    let cur = secs[0].id;
-    for (const sec of secs) if (sec.getBoundingClientRect().top <= line) cur = sec.id;
-    mark(cur);
-  };
-  // after a click in the menu, keep that item active while the page scrolls to it
-  links.forEach(a => a.addEventListener("click", () => {
-    clicked = a.dataset.sec; mark(clicked);
-    clearTimeout(window.__navT); window.__navT = setTimeout(() => { clicked = null; }, 900);
-  }));
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
-  update();
-}
-
-/* ---------- Project page ---------- */
-function renderProject() {
-  const id = new URLSearchParams(location.search).get("id");
-  const i = PROJECTS.findIndex(p => p.id === id);
-  const el = document.getElementById("project");
-  if (i < 0) {
-    el.innerHTML = `<p>${T("p.notfound")} <a href="index.html#projects">${T("p.back")}</a></p>`;
-    return;
-  }
-  const p = PROJECTS[i];
-  const cat = CATEGORIES.find(c => c.id === p.category);
-  document.title = `${p.title} - ${PROFILE.name}`;
-  const prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length];
-  const next = PROJECTS[(i + 1) % PROJECTS.length];
-  const block = (title, html) => html ? `<div class="p-block p-text"><h2>${title}</h2>${html}</div>` : "";
-  const cover = p.images[0];
-
-  el.innerHTML = `
-    <a class="back" href="index.html#projects/${p.category}">${icon("arrow-left")} ${esc(cat.label)}</a>
-    <div class="p-head">
-      <h1 class="p-title">${esc(p.title)}${p.team ? ` <span class="badge">${T("badge.team")}</span>` : ""}</h1>
-      <p class="p-sub">${esc([p.subtitle, p.date].filter(Boolean).join(" · "))}</p>
-      <div class="p-actions">${linkButtons(p.links, "")}</div>
-    </div>
-    ${cover ? `<div class="p-cover"><button data-full="${cover.src}" data-caption="${esc(cover.caption)}" aria-label="${T("img.open")}"><img src="${cover.src}" alt="${esc(cover.caption)}"></button></div>` : ""}
-    <div class="p-blocks">
-      <div class="p-text">${p.about.map(t => `<p>${esc(t)}</p>`).join("")}</div>
-      ${block(T("p.does"), p.features ? `<ul>${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : "")}
-      ${block(T("p.role"), p.role ? `<p>${esc(p.role)}</p>` : "")}
-      ${block(T("p.result"), p.result ? `<p>${esc(p.result)}</p>` : "")}
-      <div class="p-block"><h2>${T("p.tech")}</h2>${chips(p.tech)}</div>
-      ${p.images.length > 1 ? `<div class="p-block"><h2>${T("p.gallery")}</h2><div class="gallery">${p.images.map(im => `
-        <figure><button data-full="${im.src}" data-caption="${esc(im.caption)}" aria-label="${T("img.open")}: ${esc(im.caption)}"><img src="${im.src}" alt="${esc(im.caption)}" loading="lazy"></button>
-        <figcaption>${esc(im.caption)}</figcaption></figure>`).join("")}</div></div>` : ""}
-    </div>
-    <div class="p-nav">
-      <a href="${projectUrl(prev.id)}">${icon("arrow-left")} ${esc(prev.title)}</a>
-      <a href="${projectUrl(next.id)}">${esc(next.title)} ${icon("arrow-right")}</a>
-    </div>`;
-}
-
-/* ---------- Repositories page ---------- */
-const LANG_COLORS = {
-  "C++": "#f34b7d", "C#": "#178600", "Python": "#3572A5", "JavaScript": "#f1e05a", "HTML": "#e34c26",
-  "Jupyter Notebook": "#DA5B0B", "TypeScript": "#3178c6", "CSS": "#563d7c", "C": "#555555", "Java": "#b07219"
-};
-const FALLBACK_LANG = {
-  "nykleban/rx5808-video-receiver": "C++", "anbgou/ml_week": "Jupyter Notebook", "nykleban/ESP32-WEB-Radar-System": "HTML",
-  "Project-Organization-2026/Auction-react-aspnet": "C#", "nykleban/SteamClone": "C#", "nykleban/PythonBackendAlembic": "Python",
-  "nykleban/TravelUkraine_Django": "HTML", "nykleban/ArduinoLabs": "C++", "nykleban/Ping-Pong-robot": "C++",
-  "nykleban/MemoryCardGame": "JavaScript", "nykleban/ReactExamCars": "JavaScript"
-};
-
-function repoCard(full, desc, info, project) {
-  const [owner, name] = full.split("/");
-  const lang = (info && info.language) || FALLBACK_LANG[full];
-  const meta = [];
-  if (lang) meta.push(`<span><i class="dot" style="background:${LANG_COLORS[lang] || "#8b9692"}"></i>${esc(lang)}</span>`);
-  if (info) {
-    meta.push(`<span>${icon("star")} ${info.stargazers_count}</span>`);
-    meta.push(`<span>${icon("repo-forked")} ${info.forks_count}</span>`);
-    meta.push(`<span>${T("repos.updated")} ${new Date(info.pushed_at).toLocaleDateString(T("date.locale"), { month: "short", year: "numeric" })}</span>`);
-  }
-  if (project) meta.push(`<a href="${projectUrl(project)}">${T("repos.page")} ${icon("arrow-right")}</a>`);
-  return `
-    <div class="repo">
-      <div class="repo-name">${icon("repo")}<a ${ext("https://github.com/" + full)}>${owner !== PROFILE.githubUser ? `<span class="repo-owner">${esc(owner)}/</span>` : ""}${esc(name)}</a></div>
-      ${desc ? `<p>${esc(desc)}</p>` : ""}
-      <div class="repo-meta">${meta.join("")}</div>
-    </div>`;
-}
-
-async function renderRepos() {
-  const featured = document.getElementById("featured-repos");
-  const more = document.getElementById("more-repos");
-  featured.innerHTML = FEATURED_REPOS.map(r => repoCard(r.repo, r.desc, null, r.project)).join("");
-
-  try {
-    const user = PROFILE.githubUser;
-    const [u, repos] = await Promise.all([
-      fetch(`https://api.github.com/users/${user}`).then(r => { if (!r.ok) throw 0; return r.json(); }),
-      fetch(`https://api.github.com/users/${user}/repos?per_page=100&sort=pushed`).then(r => { if (!r.ok) throw 0; return r.json(); })
-    ]);
-    const extra = await Promise.all(FEATURED_REPOS.filter(r => !r.repo.startsWith(user + "/"))
-      .map(r => fetch(`https://api.github.com/repos/${r.repo}`).then(x => x.ok ? x.json() : null).catch(() => null)));
-    const byName = {};
-    repos.concat(extra.filter(Boolean)).forEach(r => byName[r.full_name] = r);
-
-    featured.innerHTML = FEATURED_REPOS.map(r => repoCard(r.repo, r.desc, byName[r.repo], r.project)).join("");
-
-    const own = repos.filter(r => !r.fork);
-    const featuredSet = new Set(FEATURED_REPOS.map(r => r.repo.toLowerCase()));
-    const rest = own.filter(r => !featuredSet.has(r.full_name.toLowerCase()));
-    more.innerHTML = rest.map(r => repoCard(r.full_name, r.description, r, null)).join("") || `<p class="muted">${T("repos.none")}</p>`;
-
-    const langs = {};
-    own.forEach(r => { if (r.language) langs[r.language] = (langs[r.language] || 0) + 1; });
-    const total = Object.values(langs).reduce((a, b) => a + b, 0);
-    const sorted = Object.entries(langs).sort((a, b) => b[1] - a[1]);
-    const since = new Date(u.created_at).getFullYear();
-
-    document.getElementById("gh-stats").innerHTML = `
-      <div class="stats">
-        <div class="stat"><b>${u.public_repos}</b><span>${T("repos.public")}</span></div>
-        <div class="stat"><b>${sorted.length}</b><span>${T("repos.langs")}</span></div>
-        <div class="stat"><b>${FEATURED_REPOS.length}</b><span>${T("repos.projects")}</span></div>
-        <div class="stat"><b>${since}</b><span>${T("repos.since")}</span></div>
-      </div>
-      <div class="lang-bar">${sorted.map(([l, n]) => `<span title="${esc(l)}" style="width:${(n / total) * 100}%;background:${LANG_COLORS[l] || "#8b9692"}"></span>`).join("")}</div>
-      <div class="lang-list">${sorted.map(([l, n]) => `<span><i class="dot" style="background:${LANG_COLORS[l] || "#8b9692"}"></i>${esc(l)} ${Math.round((n / total) * 100)}%</span>`).join("")}</div>
-      <p class="note">${T("repos.note")}</p>`;
-  } catch (e) {
-    document.getElementById("gh-stats").innerHTML = `<p class="muted">${T("repos.error")} <a ${ext(PROFILE.github)}>${T("repos.open")}</a>.</p>`;
-    more.innerHTML = `<p class="muted"><a ${ext(PROFILE.github + "?tab=repositories")}>${T("repos.all")}</a>.</p>`;
-  }
-}
-
-/* ---------- CV page ---------- */
-function cvTabs(active) {
-  const tab = (id, href, label) =>
-    `<a class="cv-tab${active === id ? " active" : ""}" href="${href}"${active === id ? ' aria-current="page"' : ""}>${label}</a>`;
-  return `<nav class="cv-tabs" aria-label="CV type">${tab("cv", "cv.html", T("cv.tab.cv"))}${tab("europass", "cv.html?type=europass", T("cv.tab.europass"))}</nav>`;
-}
-
-function renderCV() {
-  const europass = new URLSearchParams(location.search).get("type") === "europass";
-  document.getElementById("cv-tabs").innerHTML = cvTabs(europass ? "europass" : "cv");
-  if (europass) return renderEuropass();
-  document.getElementById("cv-head").innerHTML = `
-    <div>
-      <h1 class="cv-name">${esc(PROFILE.name)}</h1>
-      <p class="cv-contacts">${esc(CV.location)} · <a href="mailto:${PROFILE.email}">${esc(PROFILE.email)}</a> ·
-        <a ${ext(PROFILE.github)}>github.com/${esc(PROFILE.githubUser)}</a> ·
-        <a ${ext(PROFILE.linkedin)}>LinkedIn</a></p>
-      <p class="cv-interests"><b>${T("cv.interests")}</b> ${esc(CV.interests)}</p>
-    </div>
-    <a class="btn primary" href="${PROFILE.cv}" download>${icon("download")} ${T("btn.pdf")}</a>`;
-  document.getElementById("cv-body").innerHTML = CV.sections.map(sec => `
-    <section class="cv-section"><h2>${esc(sec.title)}</h2>
-      ${sec.items.map(it => `<div class="cv-item"><div class="cv-date">${it.date ? `<span>${esc(it.date)}</span>` : ""}</div>
-        <div class="cv-main">${it.title ? `<h3>${esc(it.title)}${it.project ? ` <a class="cv-proj" href="${projectUrl(it.project)}">${T("cv.project")} ${icon("arrow-right")}</a>` : ""}</h3>` : ""}
-        ${it.sub ? `<p class="cv-sub">${esc(it.sub)}</p>` : ""}
-        ${it.points && it.points.length ? `<ul>${it.points.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</div></div>`).join("")}
-    </section>`).join("");
-}
-
-function renderEuropass() {
-  const E = EUROPASS;
-  document.title = T("title.europass");
-  document.getElementById("cv-head").innerHTML = `
-    <div>
-      <p class="ep-label">Europass CV</p>${LANG === "uk" ? `<p class="cv-sub" style="margin:0 0 6px">${T("cv.ep.note")}</p>` : ""}
-      <h1 class="cv-name">${esc(PROFILE.name)}</h1>
-      <dl class="ep-info">${E.info.map(i => `<div><dt>${esc(i.label)}:</dt><dd>${i.url
-        ? `<a ${i.url.startsWith("mailto:") ? `href="${i.url}"` : ext(i.url)}>${esc(i.value)}</a>` : esc(i.value)}</dd></div>`).join("")}</dl>
-    </div>
-    <a class="btn primary" href="${E.pdf}" download>${icon("download")} ${T("btn.pdf")}</a>`;
-  const item = it => `<div class="cv-item"><div class="cv-date">${it.date ? `<span>${esc(it.date)}</span>` : ""}${it.place ? `<small>${esc(it.place)}</small>` : ""}</div>
-    <div class="cv-main">
-      ${it.title ? `<h3>${it.link ? `<a ${ext(it.link)}>${esc(it.title)}</a>` : esc(it.title)}${it.project ? ` <a class="cv-proj" href="${projectUrl(it.project)}">${T("cv.project")} ${icon("arrow-right")}</a>` : ""}</h3>` : ""}
-      ${it.org ? `<p class="cv-sub">${esc(it.org)}</p>` : ""}
-      ${it.sub ? `<p class="cv-sub">${esc(it.sub)}</p>` : ""}
-      ${(it.text || []).map(t => `<p class="ep-text">${esc(t)}</p>`).join("")}
-      ${it.bullets && it.bullets.length ? `<ul>${it.bullets.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-    </div></div>`;
-  const section = sec => {
-    let body = "";
-    if (sec.items) body = sec.items.map(item).join("");
-    else if (sec.skills) body = `<div class="ep-skills">${sec.skills.map(g => `<div class="ep-skill"><h3>${esc(g.label)}</h3>
-      <p>${g.items.map(esc).join(" | ")}</p></div>`).join("")}</div>`;
-    else if (sec.languages) {
-      const L = sec.languages;
-      body = `<p class="ep-text"><b>Mother tongue(s):</b> ${esc(L.mother)}</p>
-        <p class="ep-text"><b>Other language(s):</b></p>
-        <div class="ep-table-wrap"><table class="ep-table">
-          <thead><tr><th rowspan="2"></th><th colspan="2">Understanding</th><th colspan="2">Speaking</th><th>Writing</th></tr>
-            <tr><th>Listening</th><th>Reading</th><th>Spoken production</th><th>Spoken interaction</th><th></th></tr></thead>
-          <tbody>${L.others.map(l => `<tr><th>${esc(l.name)}</th><td>${l.listening}</td><td>${l.reading}</td><td>${l.production}</td><td>${l.interaction}</td><td>${l.writing}</td></tr>`).join("")}</tbody>
-        </table></div>
-        <p class="cv-sub">${esc(L.note)}</p>`;
-    }
-    return `<section class="cv-section"><h2>${esc(sec.title)}</h2>${body}</section>`;
-  };
-  document.getElementById("cv-body").innerHTML =
-    `<section class="cv-section"><h2>About me</h2><p class="ep-text ep-about">${esc(E.about)}</p></section>` +
-    E.sections.map(section).join("");
-}
-
-/* ---------- 404 page ---------- */
 function render404() {
-  document.getElementById("nf").innerHTML = `
+  setPage(`<section class="nf"><div class="c main">
     <div class="nf-face">${FACE_SVG}</div>
-    <p class="nf-code">404</p>
-    <h1 class="nf-title">${T("nf.title")}</h1>
-    <p class="nf-text">${T("nf.text")}</p>
-    <div class="nf-actions">
-      <a class="btn primary" href="${ROOT}index.html">${icon("arrow-left")} ${T("nf.home")}</a>
-      <a class="btn" href="${ROOT}index.html#projects">${T("nf.projects")}</a>
-    </div>`;
+    <h1>${T("nf.title")}</h1>
+    <p>${T("nf.text")}</p>
+    <p class="lk"><a class="b" href="${ROOT}index.html">${T("nf.home")}</a><a href="${ROOT}index.html#projects">${T("nf.projects")}</a></p>
+  </div></section>`);
+}
+
+/* ---------- Moving between pages without a reload ----------
+   The header stays, the text fades out and in, the wires of the menu go back into the pins or grow out of them.
+   Every page also opens by its own address. */
+const PAGE_FADE_MS = 160; // how long the old page fades out; the other times are in css/style.css ("Page change")
+const RENDER = { home: renderHome, project: renderProject, repos: renderRepos, cv: renderCV, 404: render404 };
+const FILES = { "": "home", "index.html": "home", "project.html": "project", "repositories.html": "repos", "cv.html": "cv" };
+let here = new URL((history.state && history.state.url) || location.href); // the address of this page
+let list = null; // the last page with a list of projects, for the Back button
+let turn = 0;
+
+const pageOf = (url) =>
+  url.protocol + url.host === location.protocol + location.host && url.pathname.replace(/[^/]*$/, "") === location.pathname.replace(/[^/]*$/, "")
+    ? FILES[url.pathname.split("/").pop()]
+    : undefined;
+/* the address, the place on the page and the filter are kept in the browser history */
+function setUrl(url, push) {
+  here = new URL(url, here);
+  const state = { url: here.href, y: push ? null : scrollY, filter };
+  const method = push ? "pushState" : "replaceState";
+  try {
+    history[method](state, "", here.href);
+  } catch (e) {
+    history[method](state, ""); // opened from a folder: the browser does not let us change the address
+  }
+}
+const sectionOf = (url) => SECTIONS.indexOf(url.hash.slice(1).split("/")[0]);
+const filterOf = (url) => (url.hash.match(/^#projects\/(\w+)/) || [])[1];
+
+function render() {
+  document.title = T({ home: "title.home", cv: "title.cv", repos: "title.repos", project: "title.project", 404: "title.404" }[page]);
+  document.body.dataset.page = page;
+  document
+    .querySelectorAll("#top [data-p]")
+    .forEach((a) => (a.dataset.p === page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  return RENDER[page]();
+}
+/* goes to the saved place, or to the section in the address, or to the top */
+function toPlace(y) {
+  const i = page === "home" ? sectionOf(here) : -1;
+  scrollTo(0, y != null ? y : i > 0 ? board.place(i) : 0);
+}
+async function openPage(url, { push = true, y = null, cat } = {}) {
+  const me = ++turn,
+    reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const moving = el("#bd").classList.contains("gone");
+  if (push && !moving) setUrl(here); // remember the place on the old page
+  if (!moving && (page === "home" || page === "repos")) list = { url: here.href, y: scrollY, cat: filter };
+  board.leave(pageOf(url));
+  el("#bd").classList.add("gone");
+  await new Promise((r) => setTimeout(r, reduce ? 0 : PAGE_FADE_MS));
+  if (me !== turn) return;
+  page = pageOf(url);
+  filter = cat || filterOf(url) || "all";
+  if (push) setUrl(url, true);
+  else here = url;
+  const ready = render();
+  board.enter();
+  toPlace(y);
+  if (push) setUrl(here);
+  el("#bd").classList.remove("gone");
+  el("#bd").focus({ preventScroll: true });
+  // the numbers from GitHub come a moment later
+  if (ready && y) ready.then(() => me === turn && toPlace(y));
+}
+
+function setupPages() {
+  history.scrollRestoration = "manual";
+  el("#bd").tabIndex = -1;
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target || a.hasAttribute("download")) return;
+    const url = new URL(a.href),
+      to = pageOf(url);
+    if (!to || page === "404") return;
+    e.preventDefault();
+    if (a.hasAttribute("data-back") && list) return openPage(new URL(list.url), { y: list.y, cat: list.cat });
+    const moving = el("#bd").classList.contains("gone"); // another page is about to open
+    if (to === "home" && page === "home" && !moving) {
+      const i = Math.max(0, sectionOf(url));
+      setUrl(url);
+      return board.goTo(i);
+    }
+    if (moving || url.href !== here.href) openPage(url);
+  });
+  addEventListener("popstate", (e) => {
+    const st = e.state || {},
+      url = new URL(st.url || location.href);
+    if (page === "home" && pageOf(url) === "home") {
+      here = url;
+      showProjects(st.filter || filterOf(url) || "all");
+      return toPlace(st.y);
+    }
+    openPage(url, { push: false, y: st.y, cat: st.filter });
+  });
+  let t = 0;
+  addEventListener(
+    "scroll",
+    () => {
+      clearTimeout(t);
+      t = setTimeout(() => el("#bd").classList.contains("gone") || setUrl(here), 250);
+    },
+    { passive: true },
+  );
 }
 
 /* ---------- Start ---------- */
-document.addEventListener("DOMContentLoaded", () => {
-  const page = document.body.dataset.page;
-  localizeData();
-  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
-  const titles = { home: "title.home", cv: "title.cv", repos: "title.repos", "404": "title.404" };
-  if (titles[page]) document.title = T(titles[page]);
-  renderSidebar(page);
-  renderFooter();
-  setupViewer();
-  setupThemeSwitches();
-  setupLangSwitches();
-  if (page === "home") renderHome();
-  if (page === "project") renderProject();
-  if (page === "repos") renderRepos();
-  if (page === "cv") renderCV();
-  if (page === "404") render404();
-});
+localizeData();
+renderHeader();
+setupViewer();
+{
+  const st = history.state || {};
+  filter = st.filter || filterOf(here) || "all";
+  page = pageOf(here) && page !== "404" ? pageOf(here) : page;
+  const ready = render();
+  // js/board.js is loaded after this file
+  addEventListener("DOMContentLoaded", () => {
+    toPlace(st.y);
+    document.fonts.ready.then(() => requestAnimationFrame(() => (board.route(), toPlace(st.y))));
+    if (ready && st.y) ready.then(() => toPlace(st.y));
+    setupPages();
+    // on the phone the menu starts at the current page
+    const a = el(".hd nav a[aria-current]");
+    if (a && innerWidth < 768) a.parentNode.scrollLeft = a.offsetLeft - 120;
+  });
+}

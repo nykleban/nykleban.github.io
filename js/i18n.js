@@ -6,72 +6,207 @@
 */
 
 const LANG = (() => {
-  try { return localStorage.getItem("lang") === "uk" ? "uk" : "en"; } catch (e) { return "en"; }
+  try {
+    return localStorage.getItem("lang") === "uk" ? "uk" : "en";
+  } catch (e) {
+    return "en";
+  }
 })();
 
 const UI = {
   en: {
-    "title.home": "Nazar Kleban - Portfolio", "title.cv": "CV - Nazar Kleban", "title.repos": "Repositories - Nazar Kleban",
-    "title.project": "Nazar Kleban", "title.404": "Page not found - Nazar Kleban",
-    "nav.about": "About", "nav.projects": "Projects", "nav.education": "Education", "nav.certificates": "Certificates and events",
-    "nav.skills": "Skills", "nav.beyond": "Beyond code", "nav.contact": "Contact", "nav.cv": "CV", "nav.repos": "Repositories",
-    "sec.projects": "Projects", "sec.education": "Education", "sec.certificates": "Certificates and events", "sec.events": "Events and programs",
-    "sec.skills": "Skills", "sec.beyond": "Beyond code",
-    "btn.cv": "Download CV", "btn.pdf": "Download PDF", "btn.email": "Email", "btn.live": "Live", "btn.details": "Details",
-    "btn.projects": "Check out my projects", "badge.team": "Team project",
-    "footer.title": "Contact", "footer.text1": "Write to me at", "footer.text2": "or on Telegram",
-    "footer.copy": "Template idea: Unemployables Portfolio Template (CC0). Icons: Devicon, Simple Icons, Octicons.",
-    "p.notfound": "Project not found.", "p.back": "Back to all projects", "p.does": "What it does", "p.role": "My role",
-    "p.result": "Result", "p.tech": "Technologies", "p.gallery": "Gallery", "img.open": "Open image",
-    "cert.project": "Project", "cert.link": "Link", "skills.also": "Also:", "skills.langs": "Languages:",
-    "cv.interests": "Research interests:", "cv.project": "Project", "cv.tab.cv": "CV", "cv.tab.europass": "Europass CV", "title.europass": "Europass CV - Nazar Kleban", "award.won": "Winner",
-    "repos.title": "Repositories", "repos.lead": "My public code on GitHub. Numbers update automatically.",
-    "repos.loadingStats": "Loading GitHub data...", "repos.loading": "Loading...",
-    "repos.main": "Main project repositories", "repos.other": "Other public repositories",
-    "repos.public": "Public repositories", "repos.langs": "Main languages", "repos.projects": "Project repositories", "repos.since": "On GitHub since",
-    "repos.note": "Main language of each public repository, live data from GitHub.", "repos.updated": "Updated", "repos.page": "Project page",
-    "repos.none": "No other public repositories.", "repos.error": "GitHub data could not be loaded right now.",
-    "repos.open": "Open my GitHub profile", "repos.all": "See all repositories on GitHub",
-    "nf.title": "Page not found", "nf.text": "This page does not exist or it was moved.", "nf.home": "Back to home", "nf.projects": "See my projects",
-    "menu.open": "Open menu", "menu.close": "Close menu", "theme": "Theme", "theme.change": "Change theme",
-    "lang.label": "EN", "lang.switch": "Мова: українська",
-    "theme.light": "Light", "theme.black": "Black", "theme.emerald": "Emerald night", "date.locale": "en-GB"
+    "title.home": "Nazar Kleban - Portfolio",
+    "title.cv": "CV - Nazar Kleban",
+    "title.repos": "Repositories - Nazar Kleban",
+    "title.project": "Nazar Kleban",
+    "title.404": "Page not found - Nazar Kleban",
+    "nav.about": "About",
+    "nav.projects": "Projects",
+    "nav.education": "Education",
+    "nav.certificates": "Certificates",
+    "nav.skills": "Skills",
+    "nav.beyond": "Beyond code",
+    "nav.contact": "Contact",
+    "nav.cv": "CV",
+    "nav.repos": "Repositories",
+    "sec.projects": "Projects",
+    "sec.education": "Education",
+    "sec.certificates": "Awards and certificates",
+    "sec.skills": "Skills",
+    "sec.beyond": "Beyond code",
+    "btn.cv": "Download CV",
+    "btn.pdf": "Download PDF",
+    "btn.email": "Email",
+    "btn.live": "Live site",
+    "btn.details": "Details",
+    "badge.team": "Team project",
+    "footer.title": "Contact",
+    "footer.text1": "Write to me at",
+    "footer.text2": "or on Telegram",
+    "footer.copy": "Icons: Devicon, Simple Icons, Octicons. Fonts: Tektur, Golos Text.",
+    "p.notfound": "Project not found.",
+    "p.back": "Back",
+    "p.about": "About the project",
+    "p.more": "More projects",
+    "p.prev": "Previous",
+    "p.next": "Next",
+    "p.does": "What it does",
+    "p.role": "My role",
+    "p.result": "Result",
+    "p.tech": "Technologies",
+    "p.gallery": "Gallery",
+    "img.open": "Open image",
+    "cert.project": "Project",
+    "cert.link": "Link",
+    "skills.langs": "Languages",
+    "cv.interests": "Research interests:",
+    "cv.project": "Project",
+    "cv.tab.cv": "CV",
+    "cv.tab.europass": "Europass CV",
+    "title.europass": "Europass CV - Nazar Kleban",
+    "repos.title": "Repositories",
+    "repos.lead": "My public code on GitHub. Numbers update automatically.",
+    "repos.loadingStats": "Loading GitHub data...",
+    "repos.loading": "Loading...",
+    "repos.main": "Main project repositories",
+    "repos.other": "Other public repositories",
+    "repos.public": "Public repositories",
+    "repos.langs": "Main languages",
+    "repos.projects": "Project repositories",
+    "repos.since": "On GitHub since",
+    "repos.note": "Main language of each public repository, live data from GitHub.",
+    "repos.updated": "Updated",
+    "repos.page": "Project page",
+    "repos.none": "No other public repositories.",
+    "repos.error": "GitHub data could not be loaded right now.",
+    "repos.open": "Open my GitHub profile",
+    "repos.all": "See all repositories on GitHub",
+    "nf.title": "Page not found",
+    "nf.text": "This page does not exist or it was moved.",
+    "nf.home": "Back to home",
+    "nf.projects": "See my projects",
+    theme: "Theme",
+    "theme.change": "Change theme",
+    "lang.switch": "Мова: українська",
+    "theme.light": "White",
+    "theme.black": "Black",
+    "theme.emerald": "Emerald",
+    "n.skills": "skill|skills|skills",
+    "n.tech": "technology|technologies|technologies",
+    close: "Close",
+    "nav.main": "Main menu",
+    filter: "Filter projects by area",
+    "date.locale": "en-GB",
   },
   uk: {
-    "title.home": "Назар Клебан - Портфоліо", "title.cv": "Резюме - Назар Клебан", "title.repos": "Репозиторії - Назар Клебан",
-    "title.project": "Назар Клебан", "title.404": "Сторінку не знайдено - Назар Клебан",
-    "nav.about": "Про мене", "nav.projects": "Проєкти", "nav.education": "Освіта", "nav.certificates": "Сертифікати та події",
-    "nav.skills": "Навички", "nav.beyond": "Поза кодом", "nav.contact": "Контакти", "nav.cv": "Резюме", "nav.repos": "Репозиторії",
-    "sec.projects": "Проєкти", "sec.education": "Освіта", "sec.certificates": "Сертифікати та події", "sec.events": "Події та програми",
-    "sec.skills": "Навички", "sec.beyond": "Поза кодом",
-    "btn.cv": "Завантажити CV", "btn.pdf": "Завантажити PDF", "btn.email": "Пошта", "btn.live": "Сайт", "btn.details": "Детальніше",
-    "btn.projects": "Переглянути проєкти", "badge.team": "Командний проєкт",
-    "footer.title": "Контакти", "footer.text1": "Пишіть мені на", "footer.text2": "або в Telegram",
-    "footer.copy": "Ідея шаблону: Unemployables Portfolio Template (CC0). Іконки: Devicon, Simple Icons, Octicons.",
-    "p.notfound": "Проєкт не знайдено.", "p.back": "До всіх проєктів", "p.does": "Що вміє", "p.role": "Моя роль",
-    "p.result": "Результат", "p.tech": "Технології", "p.gallery": "Галерея", "img.open": "Відкрити зображення",
-    "cert.project": "Проєкт", "cert.link": "Посилання", "skills.also": "Також:", "skills.langs": "Мови:",
-    "cv.interests": "Дослідницькі інтереси:", "cv.project": "Проєкт", "award.won": "Переможець", "cv.tab.cv": "CV", "cv.tab.europass": "Europass CV", "cv.ep.note": "Europass CV доступне англійською.", "title.europass": "Europass CV - Назар Клебан",
-    "repos.title": "Репозиторії", "repos.lead": "Мій відкритий код на GitHub. Цифри оновлюються автоматично.",
-    "repos.loadingStats": "Завантажую дані з GitHub...", "repos.loading": "Завантаження...",
-    "repos.main": "Репозиторії основних проєктів", "repos.other": "Інші публічні репозиторії",
-    "repos.public": "Публічні репозиторії", "repos.langs": "Основні мови", "repos.projects": "Репозиторії проєктів", "repos.since": "На GitHub з",
-    "repos.note": "Основна мова кожного публічного репозиторію, актуальні дані з GitHub.", "repos.updated": "Оновлено", "repos.page": "Сторінка проєкту",
-    "repos.none": "Інших публічних репозиторіїв немає.", "repos.error": "Зараз не вдалося завантажити дані з GitHub.",
-    "repos.open": "Відкрити мій профіль на GitHub", "repos.all": "Усі репозиторії на GitHub",
-    "nf.title": "Сторінку не знайдено", "nf.text": "Такої сторінки немає або її перенесли.", "nf.home": "На головну", "nf.projects": "Мої проєкти",
-    "menu.open": "Відкрити меню", "menu.close": "Закрити меню", "theme": "Тема", "theme.change": "Змінити тему",
-    "lang.label": "UA", "lang.switch": "Language: English",
-    "theme.light": "Світла", "theme.black": "Чорна", "theme.emerald": "Смарагдова ніч", "date.locale": "uk-UA"
-  }
+    "title.home": "Назар Клебан - Портфоліо",
+    "title.cv": "Резюме - Назар Клебан",
+    "title.repos": "Репозиторії - Назар Клебан",
+    "title.project": "Назар Клебан",
+    "title.404": "Сторінку не знайдено - Назар Клебан",
+    "nav.about": "Про мене",
+    "nav.projects": "Проєкти",
+    "nav.education": "Освіта",
+    "nav.certificates": "Сертифікати",
+    "nav.skills": "Навички",
+    "nav.beyond": "Поза кодом",
+    "nav.contact": "Контакти",
+    "nav.cv": "Резюме",
+    "nav.repos": "Репозиторії",
+    "sec.projects": "Проєкти",
+    "sec.education": "Освіта",
+    "sec.certificates": "Нагороди та сертифікати",
+    "sec.skills": "Навички",
+    "sec.beyond": "Поза кодом",
+    "btn.cv": "Завантажити CV",
+    "btn.pdf": "Завантажити PDF",
+    "btn.email": "Пошта",
+    "btn.live": "Сайт",
+    "btn.details": "Детальніше",
+    "badge.team": "Командний проєкт",
+    "footer.title": "Контакти",
+    "footer.text1": "Пишіть мені на",
+    "footer.text2": "або в Telegram",
+    "footer.copy": "Іконки: Devicon, Simple Icons, Octicons. Шрифти: Tektur, Golos Text.",
+    "p.notfound": "Проєкт не знайдено.",
+    "p.back": "Назад",
+    "p.about": "Про проєкт",
+    "p.more": "Інші проєкти",
+    "p.prev": "Попередній",
+    "p.next": "Наступний",
+    "p.does": "Що вміє",
+    "p.role": "Моя роль",
+    "p.result": "Результат",
+    "p.tech": "Технології",
+    "p.gallery": "Галерея",
+    "img.open": "Відкрити зображення",
+    "cert.project": "Проєкт",
+    "cert.link": "Посилання",
+    "skills.langs": "Мови",
+    "cv.interests": "Дослідницькі інтереси:",
+    "cv.project": "Проєкт",
+    "cv.tab.cv": "CV",
+    "cv.tab.europass": "Europass CV",
+    "cv.ep.note": "Europass CV доступне англійською.",
+    "title.europass": "Europass CV - Назар Клебан",
+    "repos.title": "Репозиторії",
+    "repos.lead": "Мій відкритий код на GitHub. Цифри оновлюються автоматично.",
+    "repos.loadingStats": "Завантажую дані з GitHub...",
+    "repos.loading": "Завантаження...",
+    "repos.main": "Репозиторії основних проєктів",
+    "repos.other": "Інші публічні репозиторії",
+    "repos.public": "Публічні репозиторії",
+    "repos.langs": "Основні мови",
+    "repos.projects": "Репозиторії проєктів",
+    "repos.since": "На GitHub з",
+    "repos.note": "Основна мова кожного публічного репозиторію, актуальні дані з GitHub.",
+    "repos.updated": "Оновлено",
+    "repos.page": "Сторінка проєкту",
+    "repos.none": "Інших публічних репозиторіїв немає.",
+    "repos.error": "Зараз не вдалося завантажити дані з GitHub.",
+    "repos.open": "Відкрити мій профіль на GitHub",
+    "repos.all": "Усі репозиторії на GitHub",
+    "nf.title": "Сторінку не знайдено",
+    "nf.text": "Такої сторінки немає або її перенесли.",
+    "nf.home": "На головну",
+    "nf.projects": "Мої проєкти",
+    theme: "Тема",
+    "theme.change": "Змінити тему",
+    "lang.switch": "Language: English",
+    "theme.light": "Біла",
+    "theme.black": "Чорна",
+    "theme.emerald": "Смарагдова",
+    "n.skills": "навичка|навички|навичок",
+    "n.tech": "технологія|технології|технологій",
+    close: "Закрити",
+    "nav.main": "Головне меню",
+    filter: "Фільтр проєктів за напрямом",
+    "date.locale": "uk-UA",
+  },
 };
-function T(key) { return (UI[LANG] && UI[LANG][key]) || UI.en[key] || key; }
+/* word form for a number: 1 skill, 6 skills; 1 навичка, 3 навички, 6 навичок */
+function plural(n, key) {
+  const f = T(key).split("|");
+  if (LANG !== "uk") return `${n} ${n === 1 ? f[0] : f[1]}`;
+  const a = n % 10,
+    b = n % 100;
+  return `${n} ${a === 1 && b !== 11 ? f[0] : a >= 2 && a <= 4 && (b < 12 || b > 14) ? f[1] : f[2]}`;
+}
+function T(key) {
+  return (UI[LANG] && UI[LANG][key]) || UI.en[key] || key;
+}
 
 /* Tags without an icon: Ukrainian names (technical terms stay in English) */
 const TECH_UK = {
-  "Pseudo-labeling": "Pseudo-labeling", "Mecanum wheels": "Механум-колеса", "IR sensors": "ІЧ-датчики", "Joystick": "Джойстик",
-  "3D enclosure": "3D-корпус", "CSS animations": "CSS-анімації", "Research": "Дослідження", "Robotics concept": "Концепт робота",
-  "Sensors": "Сенсори"
+  "Pseudo-labeling": "Pseudo-labeling",
+  "Mecanum wheels": "Механум-колеса",
+  "IR sensors": "ІЧ-датчики",
+  Joystick: "Джойстик",
+  "3D enclosure": "3D-корпус",
+  "CSS animations": "CSS-анімації",
+  Research: "Дослідження",
+  "Robotics concept": "Концепт робота",
+  Sensors: "Сенсори",
 };
 
 /* ===================== Ukrainian content ===================== */
@@ -80,34 +215,39 @@ const UK = {
     name: "Назар Клебан",
     tagline: "Студент комп'ютерних наук (робототехніка та машинне навчання) в Острозькій академії, Україна.",
     sideInfo: ["Студент · Робототехніка та ML", "Острог, Україна"],
-    photoCaption: "Острог, Україна"
+    photoCaption: "Острог, Україна",
   },
   about: [
-    "Я студент третього курсу спеціальності «Комп'ютерні науки» в Національному університеті «Острозька академія» (освітня програма «Робототехніка та машинне навчання»). Паралельно навчаюся розробці програмного забезпечення в Комп'ютерній академії IT Step."
+    "Я студент третього курсу спеціальності «Комп'ютерні науки» в Національному університеті «Острозька академія» (освітня програма «Робототехніка та машинне навчання»). Паралельно навчаюся розробці програмного забезпечення в Комп'ютерній академії IT Step.",
   ],
   highlights: [
-    "Переможець Ideas Shield, DeepTech-хакатону у Львові (груд. 2026)",
-    "III місце і командний грант 150 000 грн у конкурсі DefenceTech від Львівської міської ради",
-    "{count} проєктів у машинному навчанні, розробці ПЗ, вебі та вбудованих системах",
-    "Командний проєкт на ML WEEK 2026 (комп'ютерний зір)",
-    "Лідер дослідницької команди на Reuse Science School 2025"
+    { big: "Переможець", text: "Ideas Shield, DeepTech-хакатону у Львові (груд. 2026)" },
+    { big: "III місце", text: "і командний грант 150 000 грн у конкурсі DefenceTech від Львівської міської ради" },
+    { big: "{count} проєктів", text: "у машинному навчанні, розробці ПЗ, вебі та вбудованих системах" },
+    { text: "Командний проєкт на ML WEEK 2026 (комп'ютерний зір)" },
+    { text: "Лідер дослідницької команди на Reuse Science School 2025" },
   ],
   categories: {
-    all: "Усі", hardware: "Електроніка / Вбудовані системи / Робототехніка", software: "Розробка ПЗ",
-    ml: "Машинне навчання / Комп'ютерний зір", web: "Веб / Frontend", research: "Дослідження"
+    all: "Усі",
+    hardware: "Електроніка / Вбудовані системи / Робототехніка",
+    software: "Розробка ПЗ",
+    ml: "Машинне навчання / Комп'ютерний зір",
+    web: "Веб / Frontend",
+    research: "Дослідження",
   },
 
   projects: {
     "plant-disease": {
       title: "Класифікація хвороб рослин",
-      subtitle: "Зимова школа ML WEEK 2026", date: "січ. 2026",
+      subtitle: "Зимова школа ML WEEK 2026",
+      date: "січ. 2026",
       short: "Модель, яка за фото відрізняє здорове листя від хворого. У нас було мало розмічених зображень і багато нерозмічених.",
       about: [
         "Це командний проєкт з ML WEEK 2026 - зимової школи з машинного навчання у форматі хакатону. Вона проходила 26-30 січня 2026 року в Національному університеті «Острозька академія».",
         "Задача імітувала реальний аграрний кейс: Класифікувати фото листя на здорове та хворе, коли розмічених зображень мало, а нерозмічених дуже багато.",
         "Ми зробили повний дослідницький пайплайн у Jupyter-ноутбуці. Спочатку зафіксували seed і ввели просте правило: Тестова вибірка ніколи не використовується для навчання, псевдорозмітки чи вибору порогу. Потім перевірили датасет, порахували зображення в кожному класі й подивилися на дисбаланс класів.",
         "Перша модель (v1) - ResNet-18, попередньо натренована на ImageNet. Спочатку ми навчали тільки останній шар, а потім донавчили останній блок. Далі v1 передбачила мітки для 5000 нерозмічених зображень. Ми залишили тільки впевнені прогнози (наприклад, від 0.90), збалансували їх за класами й додали до навчальної вибірки. Друга модель (v2) навчалася на справжніх і псевдорозмічених зображеннях, з меншою вагою для псевдоміток і early stopping.",
-        "Також ми спробували CLIP у режимі zero-shot з кількома текстовими підказками й порівняли його з нашою CNN."
+        "Також ми спробували CLIP у режимі zero-shot з кількома текстовими підказками й порівняли його з нашою CNN.",
       ],
       features: [
         "Класифікує зображення листя на два класи: Здорове (healthy) і хворе (sick).",
@@ -115,20 +255,27 @@ const UK = {
         "Використовує pseudo-labeling, щоб вчитися на 5000 нерозмічених зображень.",
         "Порівнює Model v1 і Model v2 за ROC/PR-кривими та confusion matrix.",
         "Порівнює CNN з базовою моделлю CLIP zero-shot.",
-        "Має веб-демо: Користувач завантажує фото листка й отримує прогноз."
+        "Має веб-демо: Користувач завантажує фото листка й отримує прогноз.",
       ],
       role: "ML та аналіз даних, дослідницька частина, backend веб-демо і фінальна презентація.",
-      result: "Найкраща модель: F1 0.96, ROC-AUC 0.99, PR-AUC 0.99, accuracy 0.95, precision 0.97, recall 0.96. CLIP zero-shot показав accuracy 0.71 і weighted F1 близько 0.73, тож спеціально донавчена модель була значно кращою для цієї задачі.",
+      result:
+        "Найкраща модель: F1 0.96, ROC-AUC 0.99, PR-AUC 0.99, accuracy 0.95, precision 0.97, recall 0.96. CLIP zero-shot показав accuracy 0.71 і weighted F1 близько 0.73, тож спеціально донавчена модель була значно кращою для цієї задачі.",
       videos: ["Демо-відео"],
-      captions: ["Технології та приклади з датасету.", "Порівняння моделей.", "Графіки навчання та ROC/PR-криві для базової моделі.", "Confusion matrix для Model v1 і Model v2.", "Confusion matrix з репозиторію."]
+      captions: [
+        "Технології та приклади з датасету.",
+        "Порівняння моделей.",
+        "Графіки навчання та ROC/PR-криві для базової моделі.",
+        "Confusion matrix для Model v1 і Model v2.",
+        "Confusion matrix з репозиторію.",
+      ],
     },
-    "bestauction": {
+    bestauction: {
       subtitle: "Full-stack платформа онлайн-аукціонів",
       short: "Онлайн-аукціон з backend на ASP.NET Core і frontend на React. Ставки, резервування балансу й автоматичне повернення коштів.",
       about: [
         "BestAuction - full-stack платформа онлайн-аукціонів. Я зробив і backend на ASP.NET Core, і frontend на React, а також проєкт з автоматичними тестами в тому самому репозиторії.",
         "Користувачі реєструються й входять, створюють лоти із зображеннями, роблять ставки й стежать за своїми лотами. Гроші для ставки резервуються на балансі користувача, а якщо хтось перебиває ставку, вони автоматично повертаються. Баланс симульований, тому для тестування його можна поповнити.",
-        "Backend має централізовану обробку помилок, налаштування CORS, Swagger з підтримкою JWT і health endpoint. База даних - PostgreSQL, міграції запускаються автоматично. Також я підготував схему бази даних і блокчейн-модуль для майбутніх аукціонів з MetaMask і смарт-контрактами."
+        "Backend має централізовану обробку помилок, налаштування CORS, Swagger з підтримкою JWT і health endpoint. База даних - PostgreSQL, міграції запускаються автоматично. Також я підготував схему бази даних і блокчейн-модуль для майбутніх аукціонів з MetaMask і смарт-контрактами.",
       ],
       features: [
         "Транзакційні ставки з мінімальним кроком, резервуванням балансу й автоматичним поверненням коштів.",
@@ -137,24 +284,24 @@ const UK = {
         "Профіль користувача, історія створених лотів і симульоване поповнення балансу.",
         "Публічний каталог з пагінацією, пошуком і фільтрами за категорією та статусом.",
         "Адмін-сторінки для категорій і зображень лотів.",
-        "Перевірки якості в SonarCloud і проєкт з автоматичними тестами."
-      ]
+        "Перевірки якості в SonarCloud і проєкт з автоматичними тестами.",
+      ],
     },
-    "steamclone": {
+    steamclone: {
       subtitle: "Ігрова платформа",
       short: "Клон ігрової платформи Steam: REST API на ASP.NET Core з трьома шарами і frontend на React.",
       about: [
         "Full-stack клон ігрової платформи Steam.",
         "Backend - це REST API на ASP.NET Core з тришаровою архітектурою: API, бізнес-логіка (BLL) і доступ до даних (DAL). У моделі даних є розробники, ігри, жанри та зображення ігор. У розробника багато ігор, у гри багато зображень, а ігри й жанри пов'язані зв'язком «багато до багатьох».",
         "Доступ до даних зроблений через generic repository та окремі репозиторії для ігор, розробників, жанрів і зображень. Під час першого запуску seeder заповнює базу 10 жанрами й 10 реальними ігровими студіями з їхніми іграми, наприклад Rockstar Games, CD Projekt RED і Valve.",
-        "Frontend зроблений на React і Vite з Material UI, Redux Toolkit, React Router та Axios. Він працює з API, для нього налаштований CORS."
+        "Frontend зроблений на React і Vite з Material UI, Redux Toolkit, React Router та Axios. Він працює з API, для нього налаштований CORS.",
       ],
       features: [
         "REST API для ігор і жанрів з документацією у Swagger.",
         "Міграції EF Core й автоматичні seed-дані.",
         "Тришарова архітектура з репозиторіями.",
-        "Frontend на React зі станом у Redux Toolkit і сторінками на React Router."
-      ]
+        "Frontend на React зі станом у Redux Toolkit і сторінками на React Router.",
+      ],
     },
     "fastapi-services": {
       subtitle: "Сервіси на FastAPI",
@@ -162,14 +309,14 @@ const UK = {
       about: [
         "Монорепозиторій з моїми навчальними backend-проєктами на FastAPI. Кожна папка - окремий сервіс.",
         "Сервіси: cuisineLab (рецепти й кухні), lab6books (електронні книги), movieStudio (кіностудії, актори й фільми), SmartLab Inventory API (облік лабораторних компонентів) і каталог ігор, з яким працює мій Telegram-бот.",
-        "Кожен проєкт має моделі SQLAlchemy, DTO на Pydantic, repository- і service-шари, міграції Alembic, seed-скрипти з тестовими даними й HTTP-файли для ручної перевірки API. Сервіси працюють на Uvicorn з PostgreSQL."
+        "Кожен проєкт має моделі SQLAlchemy, DTO на Pydantic, repository- і service-шари, міграції Alembic, seed-скрипти з тестовими даними й HTTP-файли для ручної перевірки API. Сервіси працюють на Uvicorn з PostgreSQL.",
       ],
       features: [
         "П'ять окремих сервісів на FastAPI в одному репозиторії.",
         "Repository- і service-шари між API та базою даних.",
         "Зміни в базі через міграції Alembic.",
-        "Seed-скрипти й тестові HTTP-файли для швидкої перевірки."
-      ]
+        "Seed-скрипти й тестові HTTP-файли для швидкої перевірки.",
+      ],
     },
     "telegram-bot": {
       title: "Telegram-бот каталогу ігор",
@@ -177,17 +324,17 @@ const UK = {
       short: "Telegram-бот для каталогу ігор: Перегляд ігор, студій і платформ, редагування через inline-кнопки та фільтри.",
       about: [
         "Бот і backend у межах репозиторію PythonBackendAlembic. Поєднує API каталогу ігор на FastAPI з Telegram-ботом на aiogram.",
-        "Користувачеві не потрібно знати API: Бот показує меню та inline-кнопки, надсилає запити до API й показує відповіді повідомленнями. У бота є команди /start, /help, /list, /stats, /menu та інші."
+        "Користувачеві не потрібно знати API: Бот показує меню та inline-кнопки, надсилає запити до API й показує відповіді повідомленнями. У бота є команди /start, /help, /list, /stats, /menu та інші.",
       ],
       features: [
         "Перегляд ігор, студій і платформ.",
         "Створення, редагування й видалення записів через inline-кнопки.",
         "Фільтри за жанром, рейтингом, студією, платформою й доступністю, а також пошук.",
         "Статистика за жанрами та віковими рейтингами.",
-        "Команди меню й клавіатури для швидкої навігації."
-      ]
+        "Команди меню й клавіатури для швидкої навігації.",
+      ],
     },
-    "travelukraine": {
+    travelukraine: {
       subtitle: "Туристичний веб-застосунок",
       short: "Django-застосунок про туристичні місця України. Працює в Docker і розгорнутий на Azure App Service.",
       about: [
@@ -195,26 +342,27 @@ const UK = {
         "Кожне місце має назву, опис, регіон, головне зображення й галерею додаткових фото, рекомендовану тривалість відпочинку та найкращий сезон (наприклад, літо або будь-який сезон). На головній сторінці є слайдер з місцями й короткі блоки про міста, природу та історію.",
         "Користувачі можуть переглядати список місць, відкривати сторінку з деталями й галереєю, шукати місця за назвою та відкривати випадкове місце. Також місця можна додавати в обране. Список обраного зберігається в сесії користувача, тому акаунт не потрібен.",
         "Для редагування є окрема адмін-панель, де я можу додавати, змінювати й видаляти місця. Проєкт поділений на два Django-застосунки: місця та обране.",
-        "Застосунок працює в Docker з Docker Compose. Gunicorn запускає застосунок, WhiteNoise віддає статичні файли, а сайт розгорнутий на Azure App Service."
+        "Застосунок працює в Docker з Docker Compose. Gunicorn запускає застосунок, WhiteNoise віддає статичні файли, а сайт розгорнутий на Azure App Service.",
       ],
       features: [
         "Головна сторінка, список місць і сторінка деталей з фотогалереєю.",
         "Пошук за назвою та кнопка «випадкове місце».",
         "Обране в сесії: Додавання й видалення місць.",
         "Адмін-панель з формами створення, редагування й видалення.",
-        "Docker, Gunicorn, WhiteNoise і розгортання на Azure App Service."
+        "Docker, Gunicorn, WhiteNoise і розгортання на Azure App Service.",
       ],
-      captions: ["Головна сторінка live-сайту.", "Список туристичних місць."]
+      captions: ["Головна сторінка live-сайту.", "Список туристичних місць."],
     },
-    "diasens": {
+    diasens: {
       subtitle: "Сайт продукту",
-      short: "Адаптивний сайт для продукту безперервного моніторингу глюкози: Сторінки продукту, сторінка замовлення та інструкція зі встановлення сенсора.",
+      short:
+        "Адаптивний сайт для продукту безперервного моніторингу глюкози: Сторінки продукту, сторінка замовлення та інструкція зі встановлення сенсора.",
       about: [
         "Frontend-сайт для продажу продукту SIBIONICS/Diasens для безперервного моніторингу рівня глюкози. Він був опублікований на реальному домені.",
         "Сайт має чотири основні сторінки: Головну, сторінку про продукт, сторінку замовлення та інструкцію зі встановлення сенсора з вбудованими відео.",
-        "Я виконав повний цикл frontend-роботи: Структуру сторінок, верстку, адаптацію під телефони, навігацію, наповнення та продуктові блоки."
+        "Я виконав повний цикл frontend-роботи: Структуру сторінок, верстку, адаптацію під телефони, навігацію, наповнення та продуктові блоки.",
       ],
-      captions: ["Головна сторінка.", "Сторінка про продукт.", "Інструкції зі встановлення сенсора."]
+      captions: ["Головна сторінка.", "Сторінка про продукт.", "Інструкції зі встановлення сенсора."],
     },
     "memory-card-game": {
       subtitle: "Браузерна гра",
@@ -222,9 +370,9 @@ const UK = {
       about: [
         "Інтерактивна браузерна гра на пам'ять. Гравець відкриває по дві картки й шукає пари логотипів компаній. Якщо логотипи збігаються, картки лишаються відкритими.",
         "У грі є головне меню з кнопкою нової гри, вибором складності, гучністю звуку та рекордом. Під час гри працює таймер, і можна будь-коли повернутися в меню. Картки перевертаються з CSS-анімацією, а гра працює і на комп'ютері, і на телефоні.",
-        "Я зробив гру для Hack Club Summer of Making 2025 і опублікував на GitHub Pages. За цей проєкт я отримав грант $15."
+        "Я зробив гру для Hack Club Summer of Making 2025 і опублікував на GitHub Pages. За цей проєкт я отримав грант $15.",
       ],
-      captions: ["Ігрове поле в live-демо.", "Головне меню.", "Сторінка проєкту на Hack Club Summer of Making."]
+      captions: ["Ігрове поле в live-демо.", "Головне меню.", "Сторінка проєкту на Hack Club Summer of Making."],
     },
     "react-exam-cars": {
       subtitle: "Каталог автомобілів",
@@ -232,11 +380,11 @@ const UK = {
       about: [
         "React-застосунок для роботи з каталогом автомобілів. Можна переглядати список авто, фільтрувати його за виробником, роком, кольором, об'ємом двигуна та ціною, відкривати сторінку деталей, а також додавати, редагувати й видаляти записи.",
         "Авто деяких виробників (Tesla, Honda, Toyota, BMW) можна завантажити з публічного API. Частина параметрів генерується випадково, а фото автомобілів беруться з Unsplash.",
-        "Стан каталогу зберігається в Redux Toolkit і в браузері через localStorage, тому дані лишаються після перезавантаження сторінки. Також є кнопка, щоб очистити всі авто."
+        "Стан каталогу зберігається в Redux Toolkit і в браузері через localStorage, тому дані лишаються після перезавантаження сторінки. Також є кнопка, щоб очистити всі авто.",
       ],
-      captions: ["Каталог авто з фільтрами, картками та CRUD-кнопками."]
+      captions: ["Каталог авто з фільтрами, картками та CRUD-кнопками."],
     },
-    "rx5808": {
+    rx5808: {
       title: "Спектральний аналізатор RX5808 5.8 ГГц",
       subtitle: "Особистий проєкт, 6 місяців",
       short: "Моя власна чотиришарова друкована плата з RF-приймачем і Python-програма, яка показує рівень сигналу (RSSI) в реальному часі.",
@@ -244,7 +392,7 @@ const UK = {
         "Апаратно-програмний комплекс для прийому та аналізу аналогового FPV-відеосигналу в діапазоні 5.8 ГГц. Поєднує власну друковану плату, RF-модуль RX5808, мікроконтролер ATmega328P, систему живлення та Python-інтерфейс для моніторингу RSSI в реальному часі.",
         "Я спроєктував плату в KiCad як чотиришарову PCB товщиною 1.6 мм. Шумний імпульсний блок живлення з контролером заряду BQ25703A розміщений якомога далі від аналогового RF-приймача. Частини RF, MCU, USB/UART і живлення мають окремі зони, а GND-полігони допомагають зменшити шуми для аналогових вимірювань.",
         "ATmega328P працює від кварцового резонатора 16 МГц. Прошивка налаштовує RX5808 на канал через SPI, зчитує рівень RSSI через ADC, працює з контролером заряду через I2C і виводить band, канал, частоту та RSSI в serial-порт.",
-        "Десктопний аналізатор на Python читає ці дані й малює рівень сигналу в реальному часі, тож можна порівнювати сигнал на різних каналах. Для виготовлення я підготував BOM, позиції компонентів, designators та IPC netlist і замовив плату в JLCPCB."
+        "Десктопний аналізатор на Python читає ці дані й малює рівень сигналу в реальному часі, тож можна порівнювати сигнал на різних каналах. Для виготовлення я підготував BOM, позиції компонентів, designators та IPC netlist і замовив плату в JLCPCB.",
       ],
       features: [
         "Приймає аналоговий FPV-сигнал 5.8 ГГц через RX5808 і працює з FPV-каналами різних band-груп.",
@@ -252,11 +400,21 @@ const UK = {
         "Чотиришарова плата з окремими зонами RF, MCU, USB/UART і живлення.",
         "Контролер заряду BQ25703A (I2C), захист акумулятора HY2120, шунти для вимірювання струму, USB-C, USB-UART CP2102N і роз'єм антени SMA.",
         "Прошивка на C/C++ для вибору каналу (SPI), зчитування RSSI через ADC і serial-логування.",
-        "Пакет для виробництва: BOM, позиції, designators та IPC netlist."
+        "Пакет для виробництва: BOM, позиції, designators та IPC netlist.",
       ],
       role: "Я спроєктував схему й PCB-layout, підготував BOM і production-файли, замовив плату, написав прошивку та десктопний аналізатор.",
       result: "Десктопний аналізатор стабільно виявляє сигнал на Band F, канал 7 (5860 МГц).",
-      captions: ["3D-рендер передньої сторони плати.", "3D-рендер задньої сторони плати.", "PCB-layout з трасуванням і розміщенням компонентів.", "Схема RF-блоку.", "MCU-блок на ATmega328P.", "Схема блоку живлення.", "Вікно RSSI з низьким сигналом.", "Стабільний сигнал на Band F, канал 7, 5860 МГц.", "Serial-лог з частотою, каналом і RSSI."]
+      captions: [
+        "3D-рендер передньої сторони плати.",
+        "3D-рендер задньої сторони плати.",
+        "PCB-layout з трасуванням і розміщенням компонентів.",
+        "Схема RF-блоку.",
+        "MCU-блок на ATmega328P.",
+        "Схема блоку живлення.",
+        "Вікно RSSI з низьким сигналом.",
+        "Стабільний сигнал на Band F, канал 7, 5860 МГц.",
+        "Serial-лог з частотою, каналом і RSSI.",
+      ],
     },
     "esp32-radar": {
       title: "Веб-радар на ESP32",
@@ -266,7 +424,7 @@ const UK = {
         "Embedded-прототип радара на ESP32 з ультразвуковим датчиком HC-SR04 і сервомотором SG90/MG90S. Сервопривід повертає датчик від 15 до 165 градусів, датчик вимірює відстань до об'єктів, а ESP32 передає дані в браузер через WebSocket.",
         "ESP32 працює одразу у двох режимах WiFi: Створює власну мережу, яка доступна завжди, і паралельно підключається до домашнього роутера. Веб-сервер на ESP32 віддає сторінку з файлової системи LittleFS, тому встановлювати програму не потрібно. Дивитися радар можуть одразу кілька браузерів.",
         "Щоб вимірювання були стабільними, я вимірюю відлуння через переривання замість pulseIn, роблю три виміри на кожному куті й прибираю хибні спрацювання медіанним фільтром. Цикл сканування не блокується: Сервопривід робить крок, коротко чекає, поки перестане хитатися, і тільки потім датчик вимірює.",
-        "Веб-інтерфейс малює радар на canvas з анімацією й працює і на телефоні. Об'єкти ближче 15 см показуються червоним, ближче 35 см - помаранчевим, решта - зеленим. Також сторінка порівнює два проходи, щоб бачити рух об'єктів, і будує теплову карту всіх виявлень."
+        "Веб-інтерфейс малює радар на canvas з анімацією й працює і на телефоні. Об'єкти ближче 15 см показуються червоним, ближче 35 см - помаранчевим, решта - зеленим. Також сторінка порівнює два проходи, щоб бачити рух об'єктів, і будує теплову карту всіх виявлень.",
       ],
       features: [
         "Сканує сектор 150 градусів сервоприводом і вимірює відстань датчиком HC-SR04.",
@@ -274,22 +432,34 @@ const UK = {
         "Вимірювання через переривання, медіанна фільтрація та неблокуючий цикл сканування.",
         "Три зони виявлення з різними кольорами й попередженнями.",
         "Відстеження руху між проходами та теплова карта виявлень.",
-        "Веб-інтерфейс з LittleFS одразу для кількох браузерів; 3D-модель корпусу."
+        "Веб-інтерфейс з LittleFS одразу для кількох браузерів; 3D-модель корпусу.",
       ],
       videos: ["Відео 1", "Відео 2"],
-      captions: ["Тестування пристрою разом з веб-інтерфейсом.", "Готовий прототип у корпусі.", "Ультразвуковий датчик на сервоприводі.", "Інтерфейс радара з близьким об'єктом.", "Інтерфейс радара без об'єктів.", "Історія сканування з точками виявлення.", "Схема підключення ESP32, HC-SR04, сервоприводу та живлення.", "3D-модель корпусу.", "3D-модель верхніх елементів."]
+      captions: [
+        "Тестування пристрою разом з веб-інтерфейсом.",
+        "Готовий прототип у корпусі.",
+        "Ультразвуковий датчик на сервоприводі.",
+        "Інтерфейс радара з близьким об'єктом.",
+        "Інтерфейс радара без об'єктів.",
+        "Історія сканування з точками виявлення.",
+        "Схема підключення ESP32, HC-SR04, сервоприводу та живлення.",
+        "3D-модель корпусу.",
+        "3D-модель верхніх елементів.",
+      ],
     },
     "ir-robot": {
       title: "Автономний IR-робот Ping-Pong",
       subtitle: "Платформа на механум-колесах",
       short: "Робот на Arduino з чотирма моторами й механум-колесами, який реагує на інфрачервоні датчики перешкод.",
-      about: ["Автономний робот на Arduino UNO з 4 мотор-редукторами, механум-колесами, Motor Shield L293D і логікою руху за сигналами інфрачервоних датчиків перешкод. Датчики випромінюють інфрачервоний сигнал і зчитують його відбиття, тому робот може реагувати на межі й перешкоди."],
+      about: [
+        "Автономний робот на Arduino UNO з 4 мотор-редукторами, механум-колесами, Motor Shield L293D і логікою руху за сигналами інфрачервоних датчиків перешкод. Датчики випромінюють інфрачервоний сигнал і зчитують його відбиття, тому робот може реагувати на межі й перешкоди.",
+      ],
       features: [
         "Керування швидкістю через PWM з плавним розгоном і експоненціальним гальмуванням.",
         "Зміна напрямку тільки після повної зупинки.",
-        "Автоматичний від'їзд убік у STOP-ситуації."
+        "Автоматичний від'їзд убік у STOP-ситуації.",
       ],
-      captions: ["Архітектура.", "Обладнання.", "Керування рухом.", "Код і схема."]
+      captions: ["Архітектура.", "Обладнання.", "Керування рухом.", "Код і схема."],
     },
     "bluetooth-robot": {
       title: "Bluetooth-робот на омні-колесах",
@@ -300,10 +470,10 @@ const UK = {
         "Ручне керування: Вперед, назад, вліво, вправо та по діагоналі.",
         "Зміна швидкості, передні й задні фари та звуковий сигнал.",
         "Контроль напруги батареї.",
-        "Захист від зіткнень передніми й задніми датчиками перешкод."
+        "Захист від зіткнень передніми й задніми датчиками перешкод.",
       ],
       videos: ["Демо-відео"],
-      captions: ["Робот з механум-колесами, датчиками й живленням.", "Вигляд зверху."]
+      captions: ["Робот з механум-колесами, датчиками й живленням.", "Вигляд зверху."],
     },
     "led-tetris": {
       title: "Tetris-консоль на LED-матрицях",
@@ -312,10 +482,10 @@ const UK = {
       about: [
         "Фізична Tetris-консоль на Arduino UNO та LED-матрицях. Код на C++ має окремі модулі для ігрового поля, блоків, renderer, дисплея, введення та звуку.",
         "Гравець керує блоками джойстиком, наприкінці гра показує стан game over, а зумер відтворює звуки.",
-        "Окремо я змоделював корпус для електроніки, дисплея, зумера й елементів керування."
+        "Окремо я змоделював корпус для електроніки, дисплея, зумера й елементів керування.",
       ],
       videos: ["Демо-відео"],
-      captions: ["Hardware-тест LED-матриці та корпусу.", "3D-модель корпусу.", "Корпус зсередини."]
+      captions: ["Hardware-тест LED-матриці та корпусу.", "3D-модель корпусу.", "Корпус зсередини."],
     },
     "imu-stabilizer": {
       title: "Стабілізаційна платформа на IMU",
@@ -323,10 +493,10 @@ const UK = {
       short: "Стабілізатор на три осі на Arduino та MPU6050, який за даними quaternion і yaw/pitch/roll керує трьома сервоприводами.",
       about: [
         "Прототип стабілізатора на Arduino, MPU6050 і трьох сервоприводах. Система зчитує орієнтацію через MPU6050 DMP, отримує дані quaternion і yaw/pitch/roll, згладжує значення та керує сервоприводами по трьох осях.",
-        "Я додав захист від зависання шини I2C (timeout), бо шум від сервоприводів інколи вішав шину."
+        "Я додав захист від зависання шини I2C (timeout), бо шум від сервоприводів інколи вішав шину.",
       ],
       videos: ["Демо-відео"],
-      captions: ["Прототип з MPU6050, сервоприводами та serial-виводом."]
+      captions: ["Прототип з MPU6050, сервоприводами та serial-виводом."],
     },
     "esp32-thermostat": {
       title: "Веб-термостат на ESP32",
@@ -337,38 +507,65 @@ const UK = {
         "Веб-інтерфейс працює на самому ESP32.",
         "JSON API: /readings повертає дані, /set-target задає цільову температуру.",
         "Автоматично перемикає реле залежно від поточної температури.",
-        "Якщо підключитися до WiFi не вдається, пристрій запускає власну точку доступу."
+        "Якщо підключитися до WiFi не вдається, пристрій запускає власну точку доступу.",
       ],
-      videos: ["Демо-відео"]
+      videos: ["Демо-відео"],
     },
     "turtle-robot": {
       title: "Концепт біоміметичного робота-черепахи",
       date: "квіт. - серп. 2025",
-      short: "Як лідер команди, я працював над концептом робота для спостереження за європейською болотною черепахою, рідкісним червонокнижним видом, у природі.",
+      short:
+        "Як лідер команди, я працював над концептом робота для спостереження за європейською болотною черепахою, рідкісним червонокнижним видом, у природі.",
       about: [
         "Reuse Science School 2025 - освітній науковий проєкт для молоді про те, як робити дослідження з уже наявними даними та відкритими джерелами за підтримки менторів. Я пройшов онлайн-частину, взяв участь у фінальному етапі й був лідером своєї дослідницької команди.",
         "Наша команда розробила концепт біоміметичного робота для спостереження за європейською болотною черепахою. Робот мав би плавати поруч із черепахами, допомагати дослідникам спостерігати за ними, збирати дані про середовище й виявляти можливі загрози, при цьому якомога менше турбуючи тварин.",
-        "План передбачав камери, тепловізор, GPS, LiDAR/IMU, сенсори температури, вологості та якості води і бездротову передачу даних. Ми представили постер проєкту на Reuse Science Conference 2025."
+        "План передбачав камери, тепловізор, GPS, LiDAR/IMU, сенсори температури, вологості та якості води і бездротову передачу даних. Ми представили постер проєкту на Reuse Science Conference 2025.",
       ],
       role: "Лідер команди.",
-      captions: ["Постер нашої команди на Reuse Science Conference 2025.", "Сертифікат за фінальний етап.", "Сертифікат за онлайн-частину."]
-    }
+      captions: ["Постер нашої команди на Reuse Science Conference 2025.", "Сертифікат за фінальний етап.", "Сертифікат за онлайн-частину."],
+    },
   },
 
   education: [
-    { school: "Національний університет «Острозька академія»", degree: "Бакалавр, «Комп'ютерні науки», освітня програма «Робототехніка та машинне навчання»", place: "Острог, Україна", dates: "вер. 2024 - черв. 2028 (очікувано)" },
-    { school: "Комп'ютерна академія IT Step", degree: "Професійна комп'ютерна освіта, розробка програмного забезпечення", place: "Рівне, Україна", dates: "груд. 2024 - груд. 2026 (очікувано)" }
+    {
+      school: "Національний університет «Острозька академія»",
+      degree: "Бакалавр, «Комп'ютерні науки», освітня програма «Робототехніка та машинне навчання»",
+      place: "Острог, Україна",
+      dates: "вер. 2024 - черв. 2028 (очікувано)",
+    },
+    {
+      school: "Комп'ютерна академія IT Step",
+      degree: "Професійна комп'ютерна освіта, розробка програмного забезпечення",
+      place: "Рівне, Україна",
+      dates: "груд. 2024 - груд. 2026 (очікувано)",
+    },
   ],
 
   events: [
-    { title: "Конкурс грантів DefenceTech - III місце", org: "Львівська міська рада", date: "груд. 2026", note: "Конкурс грантів для стартаперів-початківців у сфері DefenceTech. Наша команда виграла грант 150 000 грн на проєкт, пов'язаний з Ideas Shield." },
-    { title: "Ideas Shield - переможець", org: "Ideas Center Українського католицького університету", date: "груд. 2026", note: "Триденний DeepTech-хакатон у Львові разом із компаніями Sine Engineering і SkyFall. Учасники віком 18-24 роки розв'язували реальні задачі від defense-tech компаній." },
-    { title: "Winter Omics Hackathon 2026", org: "Київська школа економіки та ГО «ГМО»", date: "груд. 2026", note: "Хакатон з біоінформатики в Києві. Учасник, командний проєкт." },
+    {
+      award: "Переможець",
+      org: "Ideas Center Українського католицького університету",
+      date: "груд. 2026",
+      note: "Триденний DeepTech-хакатон у Львові разом із компаніями Sine Engineering і SkyFall. Учасники віком 18-24 роки розв'язували реальні задачі від defense-tech компаній.",
+    },
+    {
+      title: "Конкурс грантів DefenceTech",
+      award: "III місце",
+      org: "Львівська міська рада",
+      date: "груд. 2026",
+      note: "Конкурс грантів для стартаперів-початківців у сфері DefenceTech. Наша команда виграла грант 150 000 грн на проєкт, пов'язаний з Ideas Shield.",
+    },
+    {
+      title: "Winter Omics Hackathon 2026",
+      org: "Київська школа економіки та ГО «ГМО»",
+      date: "груд. 2026",
+      note: "Хакатон з біоінформатики в Києві. Учасник, командний проєкт.",
+    },
     { org: "Острозька академія", date: "січ. 2026", note: "Зимова школа з машинного навчання у форматі хакатону. Командний проєкт." },
     { org: "Київська школа економіки та ГО «ГМО»", date: "жовт. 2026", note: "Учасник, Тернопіль." },
     { date: "квіт. - серп. 2025", note: "Лідер дослідницької команди. Постер на конференції." },
     { note: "Грант $15 за MemoryCardGame." },
-    { org: "Модуль Жана Моне програми Erasmus+, Острозька академія", date: "квіт. 2024", note: "Учасник." }
+    { org: "Модуль Жана Моне програми Erasmus+, Острозька академія", date: "квіт. 2024", note: "Учасник." },
   ],
 
   courses: [
@@ -382,29 +579,43 @@ const UK = {
     { date: "бер. 2026", note: "4 години" },
     { date: "квіт. 2026", note: "4 години" },
     { date: "серп. 2026", note: "7 годин" },
-    { title: "Основи backend-розробки на Python з акцентом на цифрову доступність", org: "ГО «Практика інноваційного досвіду»", date: "лип. 2025", note: "Ознайомчий тренінг" },
+    {
+      title: "Основи backend-розробки на Python з акцентом на цифрову доступність",
+      org: "ГО «Практика інноваційного досвіду»",
+      date: "лип. 2025",
+      note: "Ознайомчий тренінг",
+    },
     { date: "квіт. 2025", note: "Курс" },
     { date: "серп. 2026", note: "Сертифікація" },
-    { title: "SMM: Фундамент", date: "жовт. 2023", note: "Онлайн-курс" }
+    { title: "SMM: Фундамент", date: "жовт. 2023", note: "Онлайн-курс" },
   ],
   courseGroups: { ml: "Машинне навчання та ШІ", dev: "Розробка ПЗ та бази даних", other: "Інше" },
 
   skillGroups: [
     { label: "Програмування" },
-    { label: "Машинне навчання та комп'ютерний зір", more: ["Transfer learning", "Fine-tuning", "Pseudo-labeling", "Оцінювання моделей (F1, ROC/PR, confusion matrix)"] },
+    {
+      label: "Машинне навчання та комп'ютерний зір",
+      more: ["Transfer learning", "Fine-tuning", "Pseudo-labeling", "Оцінювання моделей (F1, ROC/PR, confusion matrix)"],
+    },
     { label: "Backend" },
     { label: "Frontend" },
     { label: "Дані та DevOps" },
-    { label: "Вбудовані системи та електроніка", more: ["4-шарова PCB", "SPI", "I2C", "UART", "ADC", "PWM", "Переривання"] }
+    { label: "Вбудовані системи та електроніка", more: ["4-шарова PCB", "SPI", "I2C", "UART", "ADC", "PWM", "Переривання"] },
   ],
   skillNames: { restapi: "REST API" },
   languages: [
     { name: "Українська", level: "Рідна" },
-    { name: "Англійська", level: "Intermediate (B1+), вивчаю до рівня B2" }
+    { name: "Англійська", level: "Intermediate (B1+), вивчаю до рівня B2" },
   ],
   beyond: [
-    { title: "Волейбол", text: "Граю у волейбол з 2017 року. У сезоні 2025-26 я капітан команди в Другій лізі України. Також допомагав організовувати місцеві турніри." },
-    { title: "Волонтерство", text: "З травня по серпень 2025 року я як волонтер зробив сайт для грантового проєкту «Data Analytics Bootcamp for Developers»." }
+    {
+      title: "Волейбол",
+      text: "Граю у волейбол з 2017 року. У сезоні 2025-26 я капітан команди в Другій лізі України. Також допомагав організовувати місцеві турніри.",
+    },
+    {
+      title: "Волонтерство",
+      text: "З травня по серпень 2025 року я як волонтер зробив сайт для грантового проєкту «Data Analytics Bootcamp for Developers».",
+    },
   ],
 
   repos: {
@@ -418,143 +629,292 @@ const UK = {
     "nykleban/ArduinoLabs": "Лабораторні на Arduino та ESP32: Bluetooth-робот, LED Tetris, IMU-стабілізатор, термостат.",
     "nykleban/Ping-Pong-robot": "Автономний робот на механум-колесах з IR-датчиками перешкод.",
     "nykleban/MemoryCardGame": "Браузерна гра на пам'ять з таймером, опублікована на GitHub Pages.",
-    "nykleban/ReactExamCars": "Каталог авто на React з фільтрами та CRUD."
+    "nykleban/ReactExamCars": "Каталог авто на React з фільтрами та CRUD.",
   },
 
   cv: {
     location: "Острог, Україна",
     interests: "Комп'ютерний зір, навчання з малою кількістю розмічених даних, машинне навчання для робототехніки та сигналів сенсорів.",
     sections: [
-      { title: "Освіта", items: [
-        { title: "Національний університет «Острозька академія», Україна", date: "вер. 2024 - черв. 2028 (очікувано)",
-          sub: "Бакалавр, «Комп'ютерні науки», освітня програма «Робототехніка та машинне навчання» · 3 курс",
-          points: ["Середній бал: 92.2 / 100 (1-2 курси, 120 кредитів ECTS).",
-            "Профільні дисципліни: Основи математики для машинного навчання (92), Теорія ймовірностей та математична статистика (93), Дискретна математика (92), Основи алгоритмізації (99), Реляційні та нереляційні бази даних (99), Веброзробка на Python (100), Основи робототехніки та сучасної електроніки (98), Цифрова електроніка і робототехніка (97)."] },
-        { title: "Комп'ютерна академія IT Step, Рівне, Україна", date: "груд. 2024 - груд. 2026 (очікувано)",
-          sub: "Професійна комп'ютерна освіта, розробка програмного забезпечення",
-          points: ["Найвищі оцінки (12/12) на всіх іспитах дотепер: C#/.NET, ASP.NET Core, EF Core / ADO.NET / Dapper, React, JavaScript, Python, C++, теорія баз даних, мережеве та системне програмування, HTML/CSS."] }
-      ] },
-      { title: "Нагороди", items: [
-        { title: "Конкурс грантів DefenceTech від Львівської міської ради - III місце", date: "груд. 2026, Львів",
-          points: ["Конкурс грантів для стартаперів-початківців у сфері DefenceTech. Наша команда виграла грант 150 000 грн на проєкт, пов'язаний з Ideas Shield."] },
-        { title: "Ideas Shield - переможець", date: "груд. 2026, Львів",
-          points: ["Триденний DeepTech-хакатон від Ideas Center Українського католицького університету разом із компаніями Sine Engineering і SkyFall. Учасники віком 18-24 роки розв'язували реальні задачі від defense-tech компаній."] }
-      ] },
-      { title: "Машинне навчання та комп'ютерний зір", items: [
-        { title: "Класифікація хвороб рослин - зимова школа ML WEEK 2026 (командний проєкт)", date: "січ. 2026",
-          points: ["Задача: Класифікувати фото листя на здорове та хворе, коли розмічених зображень мало, а нерозмічених багато (реальний аграрний кейс).",
-            "Ми донавчили ResNet-18, попередньо натреновану на ImageNet (transfer learning), використали pseudo-labeling для навчання на нерозмічених зображеннях і підібрали поріг рішення на валідаційній вибірці. Також застосовували аугментацію зображень і балансування класів.",
-            "Найкраща модель: F1 0.96, ROC-AUC 0.99, PR-AUC 0.99, accuracy 0.95, precision 0.97, recall 0.96. Ми оцінювали її за ROC/PR-кривими та confusion matrix і порівнювали базову модель з покращеною.",
-            "Порівняли з CLIP zero-shot (accuracy 0.71, weighted F1 близько 0.73): Донавчена модель була значно кращою для цієї задачі.",
-            "Зробили веб-демо: Користувач завантажує фото листка й отримує прогноз.",
-            "Моя роль: ML та аналіз даних, дослідницька частина, backend веб-демо і фінальна презентація."] },
-        { title: "Курси з ML та ШІ", date: "2024 - 2026",
-          points: ["OpenCV Bootcamp, OpenCV University (оцінка 100%, лип. 2026) · Deep Learning in Python, DataCamp (18 год, серп. 2026) · Introduction to LLMs in Python, DataCamp (3 год, серп. 2026) · Machine Learning Crash Course: Linear Regression, Google (трав. 2025) · Технології Artificial Intelligence в розробці ПЗ, IT Step (44 год, лист. 2024)."] }
-      ] },
-      { title: "Дослідницькі програми", items: [
-        { title: "Winter Omics Hackathon 2026, біоінформатика (KSE та ГО «ГМО») - учасник, Київ", date: "груд. 2026" },
-        { title: "Reuse Science School 2026 (Київська школа економіки та ГО «ГМО») - учасник, Тернопіль", date: "жовт. 2026" },
-        { title: "Reuse Science School and Conference 2025 (EU4Youth) - лідер дослідницької команди", date: "квіт. - серп. 2025",
-          points: ["Керував студентською командою в менторській програмі про те, як робити дослідження з наявними даними та відкритими джерелами.",
-            "Наша команда розробила концепт біоміметичного робота для спостереження за європейською болотною черепахою, рідкісним червонокнижним видом. Робот мав би використовувати камери, тепловізор, GPS, LiDAR/IMU, сенсори температури, вологості та якості води й бездротово передавати дані.",
-            "Представив постер проєкту на Reuse Science Conference 2025."] }
-      ] },
-      { title: "Розробка програмного забезпечення", items: [
-        { title: "BestAuction - full-stack платформа онлайн-аукціонів",
-          points: ["Зробив і backend на ASP.NET Core, і frontend на React, а також проєкт з автоматичними тестами в тому самому репозиторії.",
-            "Транзакційні ставки з мінімальним кроком, резервуванням балансу й автоматичним поверненням коштів.",
-            "JWT-автентифікація з хешуванням паролів PBKDF2; керування лотом тільки власником; адміністрування категорій і зображень.",
-            "Публічний каталог з пагінацією, пошуком і фільтрами за категорією та статусом; Swagger з підтримкою JWT, health endpoint і автоматичні міграції.",
-            "Перевірки якості в SonarCloud; підготовлена гібридна схема розрахунків і блокчейн-модуль для майбутніх аукціонів на смарт-контрактах."] },
-        { title: "SteamClone - ігрова платформа",
-          points: ["REST API з тришаровою архітектурою (API / BLL / DAL), міграціями EF Core, автоматичними seed-даними та документацією Swagger.",
-            "Frontend на React + Vite з Material UI, Redux Toolkit, React Router і Axios."] },
-        { title: "PythonBackendAlembic - сервіси на FastAPI",
-          points: ["Монорепозиторій з п'яти сервісів на FastAPI: Рецепти й кухні, електронні книги, кіностудії, актори й фільми, а також SmartLab Inventory API для лабораторних компонентів.",
-            "Моделі, DTO, repository/service-шари, міграції Alembic, seed-скрипти й тестові HTTP-файли для ручної перевірки API."] },
-        { title: "Telegram-бот каталогу ігор",
-          points: ["Telegram-бот поверх каталогу ігор на FastAPI: Перегляд ігор, студій і платформ; CRUD через inline-кнопки.",
-            "Фільтри за жанром, рейтингом, студією, платформою й доступністю, пошук і статистика за жанрами та віковими рейтингами."] },
-        { title: "TravelUkraine - туристичний веб-застосунок",
-          points: ["Сторінки списку, деталей і пошуку та CRUD-інтерфейс для туристичних місць (регіон, зображення, сезон, рекомендована тривалість).",
-            "Контейнеризований через Docker, працює на Gunicorn і розгорнутий на Azure App Service."] },
-        { title: "Diasens - сайт продукту",
-          points: ["Зробив повністю адаптивний frontend для продукту безперервного моніторингу глюкози: Структура сторінок, навігація, сторінки продукту, сторінка замовлення, інструкція зі встановлення сенсора та вбудовані відео."] },
-        { title: "Менші frontend-проєкти",
-          points: ["ReactExamCars (React, Redux Toolkit, React Router, Bootstrap): Каталог авто з фільтрами за виробником, роком, кольором, об'ємом двигуна й ціною; сторінки деталей, CRUD і localStorage.",
-            "MemoryCardGame (JavaScript, CSS-анімації): Браузерна гра на пам'ять з таймером, опублікована на GitHub Pages; отримала грант $15 від Hack Club Summer of Making 2025."] }
-      ] },
-      { title: "Електроніка, вбудовані системи та обробка сигналів", items: [
-        { title: "Спектральний аналізатор RX5808 5.8 ГГц - особистий проєкт (6 місяців)",
-          points: ["Спроєктував схему й чотиришарову плату в KiCad з окремими зонами RF, MCU, USB/UART і живлення; підготував BOM і production-файли та замовив плату в JLCPCB.",
-            "Інтегрував приймач RX5808 (налаштування через SPI), ATmega328P (16 МГц), контролер заряду BQ25703A (I2C), USB-C, USB-UART CP2102N і роз'єм антени SMA.",
-            "Написав прошивку на C/C++ для вибору каналу, зчитування RSSI через ADC і serial-логування.",
-            "Зробив десктопний аналізатор на Python, який будує графік RSSI в реальному часі; він виявляє стабільний сигнал на Band F, канал 7 (5860 МГц)."] },
-        { title: "Веб-радар на ESP32", sub: "ESP32, HC-SR04, сервопривід, PlatformIO, ESPAsyncWebServer, WebSocket, LittleFS",
-          points: ["Робочий фізичний прототип: Ультразвуковий датчик на сервоприводі сканує сектор і передає відстань і кут у браузер через WiFi (AP/STA) та WebSocket.",
-            "Вимірювання відстані через переривання, медіанна фільтрація та неблокуючий цикл сканування.",
-            "Веб-інтерфейс з LittleFS: Радар на canvas, попередження про близькі об'єкти, історія сканування та heatmap; 3D-модель корпусу."] },
-        { title: "Стабілізаційна платформа на IMU", sub: "Arduino, MPU6050 (DMP), I2C, сервоприводи",
-          points: ["Стабілізатор на три осі, який керується даними quaternion і yaw/pitch/roll з MPU6050 зі згладжуванням сигналу.",
-            "Додав захист від зависання шини I2C (timeout), яке спричиняв шум від сервоприводів."] },
-        { title: "Роботи на механум-колесах: Автономний IR-робот і Bluetooth-робот", sub: "Arduino UNO, motor shield L293D, 4 DC-мотори, механум-колеса, IR-датчики, Bluetooth",
-          points: ["Автономна платформа з чотирма моторами, яка реагує на IR-датчики перешкод, з PWM-керуванням швидкістю, плавним розгоном, експоненціальним гальмуванням і автоматичним від'їздом убік.",
-            "Переробив її на робота з керуванням через Bluetooth: Рух по діагоналі, зміна швидкості, фари, зумер, контроль напруги батареї та захист від зіткнень спереду й ззаду."] },
-        { title: "Інші embedded-проєкти",
-          points: ["Веб-термостат на ESP32 (ESP32, DHT11, реле): Вбудований веб-сервер з JSON API (/readings, /set-target), керування реле за цільовою температурою та власна точка доступу, якщо WiFi недоступний.",
-            "Tetris-консоль на LED-матрицях (Arduino UNO, C++, PlatformIO): Компонентна архітектура (поле, renderer, дисплей, введення, звук), керування джойстиком, кілька LED-матриць і власний корпус."] }
-      ] },
-      { title: "Інші курси", items: [
-        { points: ["DataCamp: Introduction to SQL, Intermediate SQL, Joining Data in SQL, Introduction to NoSQL (лют. - квіт. 2026); Git Fundamentals (7 год, серп. 2026) · ITVDN: JavaScript Starter (квіт. 2025) · Тренінг з Python backend і цифрової доступності (2025)."] }
-      ] },
-      { title: "Навички", items: [
-        { points: ["Програмування: Python, C/C++, C#, JavaScript, SQL",
-          "ML і комп'ютерний зір: PyTorch, transfer learning, fine-tuning, pseudo-labeling, оцінювання моделей (F1, ROC/PR, confusion matrix), OpenCV, NumPy, Jupyter",
-          "Backend: ASP.NET Core, Entity Framework Core, FastAPI, Django, SQLAlchemy, Alembic, REST API, JWT, Swagger/OpenAPI",
-          "Frontend: React, Redux Toolkit, Vite, Material UI, Bootstrap, HTML5/CSS3",
-          "Дані та DevOps: PostgreSQL, SQLite, основи NoSQL, Git/GitHub, Docker, Docker Compose, Azure App Service, SonarCloud, Gunicorn",
-          "Вбудовані системи та електроніка: ESP32, ATmega328P, Arduino, PlatformIO, KiCad (4-шарова PCB), SPI, I2C, UART, ADC, PWM, переривання, WiFi, WebSocket, Bluetooth; інструменти на PyQt5",
-          "Мови: Українська (рідна), англійська (Intermediate, B1+; вивчаю до рівня B2)"] }
-      ] },
-      { title: "Інше", items: [
-        { points: ["Волонтер-веброзробник для грантового проєкту «Data Analytics Bootcamp for Developers» (трав. - серп. 2025): Зробив сайт проєкту.",
-          "Волейбол з 2017 року: Капітан команди в Другій лізі України (сезон 2025-26)."] }
-      ] },
-      { title: "Бажана роль", items: [
-        { points: ["Шукаю роль research engineer у машинному навчанні або комп'ютерному зорі. Також із задоволенням працюватиму software engineer або інженером у hardware та embedded-проєктах, бо ці напрями мені теж дуже цікаві."] }
-      ] }
-    ]
-  }
+      {
+        title: "Освіта",
+        items: [
+          {
+            title: "Національний університет «Острозька академія», Україна",
+            date: "вер. 2024 - черв. 2028 (очікувано)",
+            sub: "Бакалавр, «Комп'ютерні науки», освітня програма «Робототехніка та машинне навчання» · 3 курс",
+            points: [
+              "Середній бал: 92.2 / 100 (1-2 курси, 120 кредитів ECTS).",
+              "Профільні дисципліни: Основи математики для машинного навчання (92), Теорія ймовірностей та математична статистика (93), Дискретна математика (92), Основи алгоритмізації (99), Реляційні та нереляційні бази даних (99), Веброзробка на Python (100), Основи робототехніки та сучасної електроніки (98), Цифрова електроніка і робототехніка (97).",
+            ],
+          },
+          {
+            title: "Комп'ютерна академія IT Step, Рівне, Україна",
+            date: "груд. 2024 - груд. 2026 (очікувано)",
+            sub: "Професійна комп'ютерна освіта, розробка програмного забезпечення",
+            points: [
+              "Найвищі оцінки (12/12) на всіх іспитах дотепер: C#/.NET, ASP.NET Core, EF Core / ADO.NET / Dapper, React, JavaScript, Python, C++, теорія баз даних, мережеве та системне програмування, HTML/CSS.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Нагороди",
+        items: [
+          {
+            title: "Конкурс грантів DefenceTech від Львівської міської ради - III місце",
+            date: "груд. 2026, Львів",
+            points: [
+              "Конкурс грантів для стартаперів-початківців у сфері DefenceTech. Наша команда виграла грант 150 000 грн на проєкт, пов'язаний з Ideas Shield.",
+            ],
+          },
+          {
+            title: "Ideas Shield - переможець",
+            date: "груд. 2026, Львів",
+            points: [
+              "Триденний DeepTech-хакатон від Ideas Center Українського католицького університету разом із компаніями Sine Engineering і SkyFall. Учасники віком 18-24 роки розв'язували реальні задачі від defense-tech компаній.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Машинне навчання та комп'ютерний зір",
+        items: [
+          {
+            title: "Класифікація хвороб рослин - зимова школа ML WEEK 2026 (командний проєкт)",
+            date: "січ. 2026",
+            points: [
+              "Задача: Класифікувати фото листя на здорове та хворе, коли розмічених зображень мало, а нерозмічених багато (реальний аграрний кейс).",
+              "Ми донавчили ResNet-18, попередньо натреновану на ImageNet (transfer learning), використали pseudo-labeling для навчання на нерозмічених зображеннях і підібрали поріг рішення на валідаційній вибірці. Також застосовували аугментацію зображень і балансування класів.",
+              "Найкраща модель: F1 0.96, ROC-AUC 0.99, PR-AUC 0.99, accuracy 0.95, precision 0.97, recall 0.96. Ми оцінювали її за ROC/PR-кривими та confusion matrix і порівнювали базову модель з покращеною.",
+              "Порівняли з CLIP zero-shot (accuracy 0.71, weighted F1 близько 0.73): Донавчена модель була значно кращою для цієї задачі.",
+              "Зробили веб-демо: Користувач завантажує фото листка й отримує прогноз.",
+              "Моя роль: ML та аналіз даних, дослідницька частина, backend веб-демо і фінальна презентація.",
+            ],
+          },
+          {
+            title: "Курси з ML та ШІ",
+            date: "2024 - 2026",
+            points: [
+              "OpenCV Bootcamp, OpenCV University (оцінка 100%, лип. 2026) · Deep Learning in Python, DataCamp (18 год, серп. 2026) · Introduction to LLMs in Python, DataCamp (3 год, серп. 2026) · Machine Learning Crash Course: Linear Regression, Google (трав. 2025) · Технології Artificial Intelligence в розробці ПЗ, IT Step (44 год, лист. 2024).",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Дослідницькі програми",
+        items: [
+          { title: "Winter Omics Hackathon 2026, біоінформатика (KSE та ГО «ГМО») - учасник, Київ", date: "груд. 2026" },
+          { title: "Reuse Science School 2026 (Київська школа економіки та ГО «ГМО») - учасник, Тернопіль", date: "жовт. 2026" },
+          {
+            title: "Reuse Science School and Conference 2025 (EU4Youth) - лідер дослідницької команди",
+            date: "квіт. - серп. 2025",
+            points: [
+              "Керував студентською командою в менторській програмі про те, як робити дослідження з наявними даними та відкритими джерелами.",
+              "Наша команда розробила концепт біоміметичного робота для спостереження за європейською болотною черепахою, рідкісним червонокнижним видом. Робот мав би використовувати камери, тепловізор, GPS, LiDAR/IMU, сенсори температури, вологості та якості води й бездротово передавати дані.",
+              "Представив постер проєкту на Reuse Science Conference 2025.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Розробка програмного забезпечення",
+        items: [
+          {
+            title: "BestAuction - full-stack платформа онлайн-аукціонів",
+            points: [
+              "Зробив і backend на ASP.NET Core, і frontend на React, а також проєкт з автоматичними тестами в тому самому репозиторії.",
+              "Транзакційні ставки з мінімальним кроком, резервуванням балансу й автоматичним поверненням коштів.",
+              "JWT-автентифікація з хешуванням паролів PBKDF2; керування лотом тільки власником; адміністрування категорій і зображень.",
+              "Публічний каталог з пагінацією, пошуком і фільтрами за категорією та статусом; Swagger з підтримкою JWT, health endpoint і автоматичні міграції.",
+              "Перевірки якості в SonarCloud; підготовлена гібридна схема розрахунків і блокчейн-модуль для майбутніх аукціонів на смарт-контрактах.",
+            ],
+          },
+          {
+            title: "SteamClone - ігрова платформа",
+            points: [
+              "REST API з тришаровою архітектурою (API / BLL / DAL), міграціями EF Core, автоматичними seed-даними та документацією Swagger.",
+              "Frontend на React + Vite з Material UI, Redux Toolkit, React Router і Axios.",
+            ],
+          },
+          {
+            title: "PythonBackendAlembic - сервіси на FastAPI",
+            points: [
+              "Монорепозиторій з п'яти сервісів на FastAPI: Рецепти й кухні, електронні книги, кіностудії, актори й фільми, а також SmartLab Inventory API для лабораторних компонентів.",
+              "Моделі, DTO, repository/service-шари, міграції Alembic, seed-скрипти й тестові HTTP-файли для ручної перевірки API.",
+            ],
+          },
+          {
+            title: "Telegram-бот каталогу ігор",
+            points: [
+              "Telegram-бот поверх каталогу ігор на FastAPI: Перегляд ігор, студій і платформ; CRUD через inline-кнопки.",
+              "Фільтри за жанром, рейтингом, студією, платформою й доступністю, пошук і статистика за жанрами та віковими рейтингами.",
+            ],
+          },
+          {
+            title: "TravelUkraine - туристичний веб-застосунок",
+            points: [
+              "Сторінки списку, деталей і пошуку та CRUD-інтерфейс для туристичних місць (регіон, зображення, сезон, рекомендована тривалість).",
+              "Контейнеризований через Docker, працює на Gunicorn і розгорнутий на Azure App Service.",
+            ],
+          },
+          {
+            title: "Diasens - сайт продукту",
+            points: [
+              "Зробив повністю адаптивний frontend для продукту безперервного моніторингу глюкози: Структура сторінок, навігація, сторінки продукту, сторінка замовлення, інструкція зі встановлення сенсора та вбудовані відео.",
+            ],
+          },
+          {
+            title: "Менші frontend-проєкти",
+            points: [
+              "ReactExamCars (React, Redux Toolkit, React Router, Bootstrap): Каталог авто з фільтрами за виробником, роком, кольором, об'ємом двигуна й ціною; сторінки деталей, CRUD і localStorage.",
+              "MemoryCardGame (JavaScript, CSS-анімації): Браузерна гра на пам'ять з таймером, опублікована на GitHub Pages; отримала грант $15 від Hack Club Summer of Making 2025.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Електроніка, вбудовані системи та обробка сигналів",
+        items: [
+          {
+            title: "Спектральний аналізатор RX5808 5.8 ГГц - особистий проєкт (6 місяців)",
+            points: [
+              "Спроєктував схему й чотиришарову плату в KiCad з окремими зонами RF, MCU, USB/UART і живлення; підготував BOM і production-файли та замовив плату в JLCPCB.",
+              "Інтегрував приймач RX5808 (налаштування через SPI), ATmega328P (16 МГц), контролер заряду BQ25703A (I2C), USB-C, USB-UART CP2102N і роз'єм антени SMA.",
+              "Написав прошивку на C/C++ для вибору каналу, зчитування RSSI через ADC і serial-логування.",
+              "Зробив десктопний аналізатор на Python, який будує графік RSSI в реальному часі; він виявляє стабільний сигнал на Band F, канал 7 (5860 МГц).",
+            ],
+          },
+          {
+            title: "Веб-радар на ESP32",
+            sub: "ESP32, HC-SR04, сервопривід, PlatformIO, ESPAsyncWebServer, WebSocket, LittleFS",
+            points: [
+              "Робочий фізичний прототип: Ультразвуковий датчик на сервоприводі сканує сектор і передає відстань і кут у браузер через WiFi (AP/STA) та WebSocket.",
+              "Вимірювання відстані через переривання, медіанна фільтрація та неблокуючий цикл сканування.",
+              "Веб-інтерфейс з LittleFS: Радар на canvas, попередження про близькі об'єкти, історія сканування та heatmap; 3D-модель корпусу.",
+            ],
+          },
+          {
+            title: "Стабілізаційна платформа на IMU",
+            sub: "Arduino, MPU6050 (DMP), I2C, сервоприводи",
+            points: [
+              "Стабілізатор на три осі, який керується даними quaternion і yaw/pitch/roll з MPU6050 зі згладжуванням сигналу.",
+              "Додав захист від зависання шини I2C (timeout), яке спричиняв шум від сервоприводів.",
+            ],
+          },
+          {
+            title: "Роботи на механум-колесах: Автономний IR-робот і Bluetooth-робот",
+            sub: "Arduino UNO, motor shield L293D, 4 DC-мотори, механум-колеса, IR-датчики, Bluetooth",
+            points: [
+              "Автономна платформа з чотирма моторами, яка реагує на IR-датчики перешкод, з PWM-керуванням швидкістю, плавним розгоном, експоненціальним гальмуванням і автоматичним від'їздом убік.",
+              "Переробив її на робота з керуванням через Bluetooth: Рух по діагоналі, зміна швидкості, фари, зумер, контроль напруги батареї та захист від зіткнень спереду й ззаду.",
+            ],
+          },
+          {
+            title: "Інші embedded-проєкти",
+            points: [
+              "Веб-термостат на ESP32 (ESP32, DHT11, реле): Вбудований веб-сервер з JSON API (/readings, /set-target), керування реле за цільовою температурою та власна точка доступу, якщо WiFi недоступний.",
+              "Tetris-консоль на LED-матрицях (Arduino UNO, C++, PlatformIO): Компонентна архітектура (поле, renderer, дисплей, введення, звук), керування джойстиком, кілька LED-матриць і власний корпус.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Інші курси",
+        items: [
+          {
+            points: [
+              "DataCamp: Introduction to SQL, Intermediate SQL, Joining Data in SQL, Introduction to NoSQL (лют. - квіт. 2026); Git Fundamentals (7 год, серп. 2026) · ITVDN: JavaScript Starter (квіт. 2025) · Тренінг з Python backend і цифрової доступності (2025).",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Навички",
+        items: [
+          {
+            points: [
+              "Програмування: Python, C/C++, C#, JavaScript, SQL",
+              "ML і комп'ютерний зір: PyTorch, transfer learning, fine-tuning, pseudo-labeling, оцінювання моделей (F1, ROC/PR, confusion matrix), OpenCV, NumPy, Jupyter",
+              "Backend: ASP.NET Core, Entity Framework Core, FastAPI, Django, SQLAlchemy, Alembic, REST API, JWT, Swagger/OpenAPI",
+              "Frontend: React, Redux Toolkit, Vite, Material UI, Bootstrap, HTML5/CSS3",
+              "Дані та DevOps: PostgreSQL, SQLite, основи NoSQL, Git/GitHub, Docker, Docker Compose, Azure App Service, SonarCloud, Gunicorn",
+              "Вбудовані системи та електроніка: ESP32, ATmega328P, Arduino, PlatformIO, KiCad (4-шарова PCB), SPI, I2C, UART, ADC, PWM, переривання, WiFi, WebSocket, Bluetooth; інструменти на PyQt5",
+              "Мови: Українська (рідна), англійська (Intermediate, B1+; вивчаю до рівня B2)",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Інше",
+        items: [
+          {
+            points: [
+              "Волонтер-веброзробник для грантового проєкту «Data Analytics Bootcamp for Developers» (трав. - серп. 2025): Зробив сайт проєкту.",
+              "Волейбол з 2017 року: Капітан команди в Другій лізі України (сезон 2025-26).",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Бажана роль",
+        items: [
+          {
+            points: [
+              "Шукаю роль research engineer у машинному навчанні або комп'ютерному зорі. Також із задоволенням працюватиму software engineer або інженером у hardware та embedded-проєктах, бо ці напрями мені теж дуже цікаві.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
 };
 
 /* Puts the Ukrainian texts into the data from data.js (runs before the page is drawn) */
 function localizeData() {
   document.documentElement.lang = LANG === "uk" ? "uk" : "en";
   if (LANG !== "uk") return;
-  const set = (target, src) => { if (target && src) Object.keys(src).forEach(k => { if (src[k] !== undefined) target[k] = src[k]; }); };
+  const set = (target, src) => {
+    if (target && src)
+      Object.keys(src).forEach((k) => {
+        if (src[k] !== undefined) target[k] = src[k];
+      });
+  };
 
   set(PROFILE, UK.profile);
   ABOUT.splice(0, ABOUT.length, ...UK.about);
-  HIGHLIGHTS.splice(0, HIGHLIGHTS.length, ...UK.highlights);
-  CATEGORIES.forEach(c => { if (UK.categories[c.id]) c.label = UK.categories[c.id]; });
+  HIGHLIGHTS.forEach((h, i) => set(h, UK.highlights[i]));
+  CATEGORIES.forEach((c) => {
+    if (UK.categories[c.id]) c.label = UK.categories[c.id];
+  });
 
-  PROJECTS.forEach(p => {
+  PROJECTS.forEach((p) => {
     const u = UK.projects[p.id];
     if (!u) return;
-    ["title", "subtitle", "date", "short", "about", "features", "role", "result"].forEach(k => { if (u[k] !== undefined) p[k] = u[k]; });
-    (u.captions || []).forEach((c, i) => { if (p.images[i]) p.images[i].caption = c; });
-    (u.videos || []).forEach((l, i) => { if (p.links.videos && p.links.videos[i]) p.links.videos[i].label = l; });
+    ["title", "subtitle", "date", "short", "about", "features", "role", "result"].forEach((k) => {
+      if (u[k] !== undefined) p[k] = u[k];
+    });
+    (u.captions || []).forEach((c, i) => {
+      if (p.images[i]) p.images[i].caption = c;
+    });
+    (u.videos || []).forEach((l, i) => {
+      if (p.links.videos && p.links.videos[i]) p.links.videos[i].label = l;
+    });
   });
 
   EDUCATION.forEach((e, i) => set(e, UK.education[i]));
   EVENTS.forEach((e, i) => set(e, UK.events[i]));
   COURSES.forEach((c, i) => set(c, UK.courses[i]));
-  COURSE_GROUPS.forEach(g => { if (UK.courseGroups[g.id]) g.label = UK.courseGroups[g.id]; });
+  COURSE_GROUPS.forEach((g) => {
+    if (UK.courseGroups[g.id]) g.label = UK.courseGroups[g.id];
+  });
   SKILL_GROUPS.forEach((g, i) => set(g, UK.skillGroups[i]));
   set(SKILLS, UK.skillNames);
   LANGUAGES.forEach((l, i) => set(l, UK.languages[i]));
   BEYOND.forEach((b, i) => set(b, UK.beyond[i]));
-  FEATURED_REPOS.forEach(r => { if (UK.repos[r.repo]) r.desc = UK.repos[r.repo]; });
+  FEATURED_REPOS.forEach((r) => {
+    if (UK.repos[r.repo]) r.desc = UK.repos[r.repo];
+  });
 
   CV.location = UK.cv.location;
   CV.interests = UK.cv.interests;

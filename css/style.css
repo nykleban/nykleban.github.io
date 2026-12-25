@@ -68,6 +68,9 @@
   box-sizing: border-box;
   min-width: 0;
 }
+html {
+  overflow-x: clip;
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -2073,4 +2076,345 @@ body:not([data-page="404"]) #bd {
 }
 .cv-main li:last-child {
   margin-bottom: 0;
+}
+
+/* ---------- 3D ---------- */
+:root {
+  --stage: #f2f2f2;
+  --edge: #000;
+}
+:root[data-theme="black"] {
+  --stage: #7d8482;
+  --edge: #8a9390;
+}
+:root[data-theme="emerald"] {
+  --stage: #6f8f88;
+  --edge: #8fb8ae;
+}
+/* the model of a project */
+.sheet .ph.v3 {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+.v3-stage {
+  position: relative;
+  flex: 1;
+  min-height: 430px;
+  background: var(--stage);
+  overflow: hidden;
+}
+.v3-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  transition: opacity 0.5s;
+}
+.v3.ready canvas {
+  opacity: 1;
+}
+.v3-stage.drag canvas {
+  cursor: grabbing;
+}
+.v3-stage canvas:focus-visible {
+  outline: 2px solid var(--wire);
+  outline-offset: -4px;
+}
+.v3-wait {
+  position: absolute;
+  inset: auto 0 50%;
+  text-align: center;
+  font-size: 15px;
+  color: #3a3f3d;
+}
+.v3-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.6s;
+}
+.v3.ready .v3-photo {
+  opacity: 0;
+}
+.v3-photo + .v3-wait {
+  inset: auto auto 12px 12px;
+  padding: 4px 10px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+.v3.ready .v3-wait {
+  display: none;
+}
+.v3-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--ink);
+  min-height: 63px;
+}
+.v3:not(.ready) .btn {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.v3-note {
+  flex: 1;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--soft);
+}
+.v3-note.on {
+  color: var(--ink);
+  font-weight: 600;
+}
+.v3 {
+  container-type: inline-size;
+}
+@container (max-width: 500px) {
+  .v3-bar {
+    flex-wrap: wrap;
+  }
+  .v3-note {
+    flex: 1 0 100%;
+    min-height: 36px;
+  }
+}
+.v3-bar .btn {
+  flex: none;
+  padding: 6px 14px;
+  font-size: 15px;
+}
+.v3-bar .btn:empty {
+  display: none;
+}
+.sheet .ph.v3.full {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: auto;
+  max-width: none;
+  border: 0;
+}
+.v3.full canvas {
+  touch-action: none;
+}
+.has-full {
+  overflow: hidden;
+}
+/* a certificate as a plate */
+.pl {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.pl::backdrop {
+  background: var(--bg);
+  opacity: calc(var(--k, 0) * 0.94);
+}
+.pl::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  opacity: calc(var(--k, 0) * 0.94);
+}
+.pl-room {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  perspective: 2600px;
+  touch-action: none;
+  cursor: grab;
+}
+.pl-room:active {
+  cursor: grabbing;
+}
+.pl-body {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.pl-f {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(calc(var(--th) / 2));
+  background: #fff;
+  overflow: hidden;
+}
+.pl-f::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ink);
+  opacity: var(--k);
+  pointer-events: none;
+}
+.pl-f img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.pl-f > i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, #fff0 42%, #ffffff66 50%, #fff0 58%) 50% 0/300% 100% no-repeat;
+  opacity: var(--k);
+  pointer-events: none;
+}
+.pl-back {
+  transform: rotateY(180deg) translateZ(calc(var(--th) / 2));
+  background: var(--chip);
+  display: grid;
+  align-items: center;
+}
+.pl-txt {
+  padding: 1em 1.8em;
+  display: grid;
+  gap: 0.6em;
+  max-width: 34em;
+  user-select: none;
+}
+.pl-txt :is(h3, h4) {
+  font:
+    700 1.7em/1.2 Tektur,
+    sans-serif;
+}
+.pl-txt .win {
+  font-size: 2.2em;
+}
+.pl-txt p,
+.pl-txt a {
+  font-size: 1em;
+  line-height: 1.45;
+}
+.pl-e {
+  opacity: clamp(0, (var(--k) - 0.5) * 3, 1);
+  position: absolute;
+  background: var(--wire);
+}
+.pl-e.t,
+.pl-e.b {
+  left: 0;
+  width: 100%;
+  height: var(--th);
+  top: calc(50% - var(--th) / 2);
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+  filter: brightness(1.15);
+}
+.pl-e.b {
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2));
+  filter: brightness(0.75);
+}
+.pl-e.l,
+.pl-e.r {
+  top: 0;
+  height: 100%;
+  width: var(--th);
+  left: calc(50% - var(--th) / 2);
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+.pl-e.r {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+  filter: brightness(0.85);
+}
+.pl-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 0 16px 26px;
+  opacity: var(--k, 0);
+  font-size: 15px;
+}
+.pl-bar span {
+  color: var(--soft);
+}
+/* a skill chip that rises from the board */
+.ks .k .c[role="button"] {
+  cursor: pointer;
+}
+.up3 {
+  position: absolute;
+  z-index: 5;
+  cursor: pointer;
+  user-select: none;
+}
+.up3 canvas {
+  position: absolute;
+  max-width: none;
+}
+.up3-h,
+.up3-more {
+  position: absolute;
+  top: 0;
+  left: 15px;
+  right: 15px;
+  text-align: center;
+  will-change: transform;
+}
+.up3-h {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.up3-h h3 {
+  font-size: 20px;
+}
+.up3-u {
+  padding-top: 14px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.up3-l {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  margin-top: 6px;
+  padding-bottom: 2px;
+}
+.up3-l a {
+  text-wrap: balance;
+  font-size: 14px;
+  line-height: 19px;
+}
+@media (max-width: 767px) {
+  .v3-stage {
+    min-height: 0;
+    height: min(96vw, 62vh);
+    flex: none;
+  }
+  .full .v3-stage {
+    height: auto;
+    flex: 1;
+  }
+  .full .v3-bar {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .pl-bar span {
+    flex: 1 0 100%;
+    text-align: center;
+  }
 }

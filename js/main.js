@@ -47,9 +47,9 @@ function pinLabel(id, text) {
   return `${id ? skillImg(id) : ""}<span${text.length > 30 ? ' class="lg"' : ""}>${esc(text)}</span>`;
 }
 /* a chip with its labels on both sides */
-function pinChip(title, note, labels, rows = 0) {
+function pinChip(title, note, labels, rows = 0, attr = "") {
   const half = Math.ceil(labels.length / 2);
-  return `<article class="k" style="--n:${Math.max(half, rows)};--m:${half}"><div class="c"><h3>${esc(title)}</h3><p class="s">${esc(note)}</p></div>${pins("tl", labels.slice(0, half))}${pins("tr", labels.slice(half))}</article>`;
+  return `<article class="k" style="--n:${Math.max(half, rows)};--m:${half}"><div class="c"${attr}><h3>${esc(title)}</h3><p class="s">${esc(note)}</p></div>${pins("tl", labels.slice(0, half))}${pins("tr", labels.slice(half))}</article>`;
 }
 
 /* ---------- Themes ---------- */
@@ -152,14 +152,90 @@ function setupViewer() {
   );
   const d = el("#big");
   d.addEventListener("click", () => d.close());
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches(".ks .k .c")) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
   document.addEventListener("click", (e) => {
-    const z = e.target.closest(".zoom");
+    const z = e.target.closest(".zoom"),
+      chip = e.target.closest(".ks .k .c") || (innerWidth < 768 && !e.target.closest("a") && e.target.closest(".ks .k"));
+    if (chip && window.lift3d && SHOW_3D) return lift3d.chip(chip.matches(".c") ? chip : el(".c", chip));
     if (!z) return;
+    if (window.lift3d && SHOW_3D && z.closest("#certificates")) return lift3d.plate(z);
     el("img", d).src = el("img", z).src;
     el("img", d).alt = z.dataset.title;
     el("p", d).textContent = z.dataset.title;
     d.showModal();
   });
+}
+
+/* ---------- 3D ----------
+   Set false here to switch all the 3D off: the site becomes exactly as before */
+const SHOW_3D = true;
+const MODELS = ["rx5808", "esp32-radar", "ir-robot", "bluetooth-robot", "led-tetris", "imu-stabilizer", "esp32-thermostat", "turtle-robot"];
+const has3d = (id) => SHOW_3D && MODELS.includes(id);
+let model3d = null;
+
+function load(file) {
+  load.done = load.done || {};
+  return (load.done[file] =
+    load.done[file] ||
+    new Promise((ok, no) => {
+      const s = document.createElement("script");
+      s.src = ROOT + file;
+      s.onload = ok;
+      s.onerror = () => {
+        delete load.done[file];
+        no();
+      };
+      document.head.append(s);
+    }));
+}
+const hint3d = (p) =>
+  T(window.matchMedia("(hover: hover)").matches ? "v3.hint" : "v3.touch") +
+  ({ "esp32-thermostat": " " + T("v3.parts"), "turtle-robot": " " + T("v3.idea") }[p.id] || "");
+// the text and the buttons are here from the start, so the page does not move when the model comes
+function stage3d(p) {
+  return `<div class="c ph v3"><div class="v3-stage"><p class="v3-wait">${T("v3.wait")}</p></div>
+    <div class="v3-bar"><p class="v3-note" aria-live="polite">${hint3d(p)}</p><button type="button" class="btn v3-open">${T("v3.open")}</button><button type="button" class="btn v3-full">${T("v3.big")}</button></div></div>`;
+}
+/* the library and the models are loaded only here, on the page of a project that has a model */
+async function start3d(p) {
+  const box = el(".v3"),
+    me = turn,
+    photo = p.images[0];
+  // a slow connection: after five seconds there is a photo, the model takes its place when it is ready
+  const wait = setTimeout(() => {
+    if (me !== turn || !box.isConnected || !photo) return;
+    el(".v3-wait").insertAdjacentHTML("beforebegin", `<img class="v3-photo" src="${ROOT}${photo.src}" alt="">`);
+  }, 5000);
+  try {
+    await load("js/vendor/three.min.js");
+    await Promise.all([
+      load("js/models3d.js"),
+      load("js/view3d.js"),
+      p.id === "rx5808" && load("js/board-rx5808.js"),
+      document.fonts.load('600 20px "Golos Text"'),
+    ]);
+    if (me !== turn || !box.isConnected) return;
+    model3d = view3d(box, p.id, {
+      lang: LANG,
+      label: `${T("v3.label")}: ${p.title}`,
+      hint: hint3d(p),
+      open: T("v3.open"),
+      shut: T("v3.shut"),
+      big: T("v3.big"),
+      small: T("close"),
+    });
+  } catch (e) {}
+  clearTimeout(wait);
+  if (!model3d && box.isConnected && p.images[0]) {
+    // no WebGL or no file: the photo comes back
+    box.classList.remove("v3");
+    box.innerHTML = zoom(p.images[0].src, p.images[0].caption);
+  }
 }
 
 /* ---------- Home page ---------- */
@@ -199,7 +275,7 @@ function projectCard(p) {
       ${pins(
         "tr",
         projectLinks(p)
-          .concat([[T("btn.details"), projectUrl(p.id)]])
+          .concat([[T(has3d(p.id) ? "btn.details3d" : "btn.details"), projectUrl(p.id)]])
           .map(([t, u]) => link(t, u)),
       )}
     </article>`;
@@ -251,7 +327,7 @@ function skillColumns() {
           .filter(Boolean)
           .map((g) => {
             const labels = g.icons.map((t) => pinLabel(t, SKILLS[t])).concat(g.more.map((t) => pinLabel("", t)));
-            return pinChip(g.label, plural(labels.length, "n.skills"), labels);
+            return pinChip(g.label, plural(labels.length, "n.skills"), labels, 0, SHOW_3D ? ' tabindex="0" role="button" aria-expanded="false"' : "");
           })
           .join("")}</div>`,
     )
@@ -358,7 +434,9 @@ function renderProject() {
   }
   const p = PROJECTS[i],
     cat = CATEGORIES.find((c) => c.id === p.category),
-    cover = p.images[0];
+    cover = p.images[0],
+    is3d = has3d(p.id),
+    photos = is3d ? p.images : p.images.slice(1);
   const prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length],
     next = PROJECTS[(i + 1) % PROJECTS.length];
   const cards = [
@@ -370,13 +448,13 @@ function renderProject() {
   setPage(`
     <article class="sheet">
       <p class="back"><a class="btn" data-back href="index.html#projects">${T("p.back")}</a><a href="index.html#projects/${p.category}">${esc(cat.label)}</a></p>
-      <div class="hero${cover ? "" : " one"}">
+      <div class="hero${cover || is3d ? "" : " one"}">
         <div class="c main"><h1>${breakable(p.title)}</h1>
           <p class="s">${esc([p.subtitle, p.date, p.team && T("badge.team")].filter(Boolean).join(". "))}</p><p>${esc(p.short)}</p>
           <p class="lk">${projectLinks(p)
             .map(([t, u]) => link(t, u))
             .join("")}</p></div>
-        ${cover ? `<div class="c ph">${zoom(cover.src, cover.caption)}</div>` : ""}
+        ${is3d ? stage3d(p) : cover ? `<div class="c ph">${zoom(cover.src, cover.caption)}</div>` : ""}
       </div>
     </article>
     <section id="p-about">${heading(T("p.about"))}
@@ -397,10 +475,9 @@ function renderProject() {
         4,
       )}</div></section>
     ${
-      p.images.length > 1
+      photos.length
         ? `<section id="p-gallery">${heading(T("p.gallery"))}
-      <div class="evs gal">${p.images
-        .slice(1)
+      <div class="evs gal">${photos
         .map(
           (im) =>
             `<figure class="c ev" style="margin:0">${zoom(im.src, im.caption, "", im.whole)}<figcaption class="in"><p>${esc(im.caption)}</p></figcaption></figure>`,
@@ -423,6 +500,7 @@ function renderProject() {
     im.addEventListener("load", fit);
     if (im.complete) fit();
   });
+  if (is3d) start3d(p);
 }
 
 /* ---------- Repositories page ---------- */
@@ -678,6 +756,9 @@ const sectionOf = (url) => SECTIONS.indexOf(url.hash.slice(1).split("/")[0]);
 const filterOf = (url) => (url.hash.match(/^#projects\/(\w+)/) || [])[1];
 
 function render() {
+  if (model3d) model3d.close();
+  model3d = null;
+  if (window.lift3d) lift3d.close(true);
   document.title = T({ home: "title.home", cv: "title.cv", repos: "title.repos", project: "title.project", 404: "title.404" }[page]);
   document.body.dataset.page = page;
   document

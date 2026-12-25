@@ -1123,7 +1123,7 @@
     );
 
   /* a card you can click: the outline, the half circle, all pins and the title light up together */
-  const CARD = ".pj,.aw,.ev,.r,.ed,a.hl,.f,.rp,.nx,.ph:has(.zoom)";
+  const CARD = ".pj,.aw,.ev,.r,.ed,a.hl,.f,.rp,.nx,.ph:has(.zoom),.ks .k>.c[role]";
   let over = null;
   const light = (e) => {
     if (e === over) return;
